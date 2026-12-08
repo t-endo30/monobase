@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T15:04:48+09:00",
+ "generated": "2026-12-08T15:09:52+09:00",
  "count": 30,
  "items": [
   {
@@ -137,7 +137,7 @@
    "jan": "",
    "category": "kitchen",
    "sub": "appliance",
-   "reviews": 2962,
+   "reviews": 2964,
    "rating": 4.43,
    "price": 4980,
    "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/myhomeshop/cabinet/10352264/11477094/11675980/imgrc0332213479.jpg?_ex=128x128",
@@ -153,7 +153,7 @@
      "price": 4980,
      "shop_name": "My Home Shop 日用品楽天市場店",
      "postage_included": true,
-     "reviews": 2962,
+     "reviews": 2964,
      "rating": 4.43
     }
    }
@@ -319,7 +319,7 @@
    "jan": "",
    "category": "smartphone",
    "sub": "charger",
-   "reviews": 17093,
+   "reviews": 17095,
    "rating": 4.27,
    "price": 1980,
    "image": "https://item-shopping.c.yimg.jp/i/g/meiseishop_544",
@@ -335,7 +335,7 @@
      "price": 1980,
      "shop_name": "明誠ショップ",
      "postage_included": true,
-     "reviews": 17093,
+     "reviews": 17095,
      "rating": 4.27
     }
    }
@@ -475,7 +475,7 @@
    "jan": "",
    "category": "fashion",
    "sub": "acc",
-   "reviews": 6792,
+   "reviews": 6793,
    "rating": 4.37,
    "price": 3280,
    "image": "https://item-shopping.c.yimg.jp/i/g/livelylife_w301941",
@@ -491,7 +491,7 @@
      "price": 3280,
      "shop_name": "Livelylife",
      "postage_included": true,
-     "reviews": 6792,
+     "reviews": 6793,
      "rating": 4.37
     }
    }
@@ -587,7 +587,7 @@
    "jan": "",
    "category": "camera",
    "sub": "lens",
-   "reviews": 2551,
+   "reviews": 2553,
    "rating": 4.36,
    "price": 8880,
    "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/yumenomori/cabinet/supersale/2612_h21p_50.jpg?_ex=128x128",
@@ -603,7 +603,7 @@
      "price": 8880,
      "shop_name": "夢の森",
      "postage_included": true,
-     "reviews": 2551,
+     "reviews": 2553,
      "rating": 4.36
     }
    }
