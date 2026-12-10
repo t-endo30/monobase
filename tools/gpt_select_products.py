@@ -23,9 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # GitHub Actions の workflow_dispatch 入力にはサイズ上限があるため、
 # 購入履歴候補を一度に送りすぎない。外部API照合は商品ごとに待ち時間が
 # 発生するため、10件単位で区切って候補不足時だけ次ページへ進む。
-# 1回の照合で十分な候補を集め、候補不足時のGitHub Actions起動回数を
-# 抑える。取得した候補はcontent/candidates.jsonからローカルで順に消化する。
-ORDER_PAGE_SIZE = 120
+ORDER_PAGE_SIZE = 10
 WATCH_TIMEOUT_SECONDS = 600
 
 
@@ -46,36 +44,6 @@ def _filtered_order_pool():
         return list(csv.DictReader(f))
 
 
-def _rejected_asins():
-    """レビュー不合格で切り替え済みのASINを候補母集団から除外する。"""
-    path = os.path.join(ROOT, "content", "candidates.rejected.json")
-    try:
-        with open(path, encoding="utf-8") as f:
-            rows = json.load(f)
-    except (OSError, ValueError, TypeError):
-        return set()
-    return {str(row.get("asin") or "").strip().upper()
-            for row in rows if isinstance(row, dict) and row.get("asin")}
-
-
-def _rejected_names():
-    """同一商品の重複表記を避けるため、不合格商品の元名も除外する。"""
-    path = os.path.join(ROOT, "content", "candidates.rejected.json")
-    try:
-        with open(path, encoding="utf-8") as f:
-            rows = json.load(f)
-    except (OSError, ValueError, TypeError):
-        return set()
-    values = set()
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        value = str(row.get("source_name") or "").strip().casefold()
-        if value:
-            values.add(value)
-    return values
-
-
 def order_items(limit=80, offset=0):
     """再分類済み1,372件を母集団にし、既出商品を除いてworkflowへ渡す。
 
@@ -86,16 +54,12 @@ def order_items(limit=80, offset=0):
     with open(os.path.join(ROOT, "content", "articles.json"), encoding="utf-8") as f:
         articles = json.load(f)
     used = {str(a.get("asin") or "").upper() for a in articles if a.get("asin")}
-    rejected = _rejected_asins()
-    rejected_names = _rejected_names()
     seen = set()
     groups = {}
     for row in rows:
         asin = str(row.get("ASIN") or "").strip().upper()
         name = str(row.get("Product Name") or "").strip()
-        if (len(asin) != 10 or asin in used or asin in rejected or
-                asin in seen or not name or
-                name.casefold() in rejected_names):
+        if len(asin) != 10 or asin in used or asin in seen or not name:
             continue
         seen.add(asin)
         category = str(row.get("category") or "").strip()
@@ -142,12 +106,9 @@ def refresh_order_candidates(limit, offset=0):
         json.dumps(items, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9
     )).decode("ascii")
     started = time.time()
-    # 渡した照合ページの候補をできるだけ回収する。limit を小さく固定すると、
-    # 1ページ120件を調べても先頭30件しか候補化されず、残りを再照合する
-    # ことになっていた。照合済み候補はローカルで順番に消化する。
     code = subprocess.run(["gh", "workflow", "run", "order-candidates.yml", "--repo",
                            "t-endo30/monobase", "-f", f"items_blob={payload}",
-                           "-f", f"limit={page_size}"], cwd=ROOT, check=False).returncode
+                           "-f", f"limit={limit}"], cwd=ROOT, check=False).returncode
     if code:
         return code
     run_id = None

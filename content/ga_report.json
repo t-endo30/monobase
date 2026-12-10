@@ -1,49 +1,64 @@
 {
  "_note": "tools/ga_report.py が GA4 から自動生成します（毎週月曜）。",
- "generated": "2026-12-07",
+ "generated": "2026-10-26",
  "range": {
   "cur": [
-   "2026-11-30",
-   "2026-12-06"
+   "2026-10-19",
+   "2026-10-25"
   ],
   "prev": [
-   "2026-11-23",
-   "2026-11-29"
+   "2026-10-12",
+   "2026-10-18"
   ]
  },
  "totals": {
   "cur": {
    "dateRange": "cur",
-   "activeUsers": 4,
-   "newUsers": 4,
-   "sessions": 4,
-   "engagedSessions": 0,
-   "screenPageViews": 4,
-   "userEngagementDuration": 0
+   "activeUsers": 6,
+   "newUsers": 5,
+   "sessions": 7,
+   "engagedSessions": 1,
+   "screenPageViews": 8,
+   "userEngagementDuration": 53
   },
   "prev": {
    "dateRange": "prev",
-   "activeUsers": 1,
-   "newUsers": 1,
-   "sessions": 1,
-   "engagedSessions": 0,
-   "screenPageViews": 1,
-   "userEngagementDuration": 0
+   "activeUsers": 4,
+   "newUsers": 2,
+   "sessions": 10,
+   "engagedSessions": 7,
+   "screenPageViews": 49,
+   "userEngagementDuration": 763
   }
  },
  "daily": [
   {
-   "date": "20261130",
-   "activeUsers": 2,
-   "screenPageViews": 2
-  },
-  {
-   "date": "20261201",
+   "date": "20261019",
    "activeUsers": 1,
    "screenPageViews": 1
   },
   {
-   "date": "20261204",
+   "date": "20261020",
+   "activeUsers": 1,
+   "screenPageViews": 1
+  },
+  {
+   "date": "20261021",
+   "activeUsers": 1,
+   "screenPageViews": 1
+  },
+  {
+   "date": "20261022",
+   "activeUsers": 1,
+   "screenPageViews": 2
+  },
+  {
+   "date": "20261023",
+   "activeUsers": 2,
+   "screenPageViews": 2
+  },
+  {
+   "date": "20261024",
    "activeUsers": 1,
    "screenPageViews": 1
   }
@@ -51,26 +66,31 @@
  "channels": [
   {
    "sessionDefaultChannelGroup": "Direct",
-   "sessions": 2,
-   "activeUsers": 2
+   "sessions": 4,
+   "activeUsers": 4
   },
   {
-   "sessionDefaultChannelGroup": "Organic Social",
+   "sessionDefaultChannelGroup": "Organic Search",
    "sessions": 2,
-   "activeUsers": 2
+   "activeUsers": 1
+  },
+  {
+   "sessionDefaultChannelGroup": "Referral",
+   "sessions": 1,
+   "activeUsers": 1
   }
  ],
  "sources": [
   {
    "sessionSourceMedium": "(direct) / (none)",
+   "sessions": 4
+  },
+  {
+   "sessionSourceMedium": "search.google.com / referral",
    "sessions": 2
   },
   {
-   "sessionSourceMedium": "facebook.com / referral",
-   "sessions": 1
-  },
-  {
-   "sessionSourceMedium": "ig / social",
+   "sessionSourceMedium": "vcjp.cybozu.com / referral",
    "sessions": 1
   }
  ],
@@ -78,17 +98,30 @@
   {
    "pagePath": "/",
    "pageTitle": "モノベース｜あらゆるモノのデータベース",
-   "screenPageViews": 4,
-   "activeUsers": 4,
-   "userEngagementDuration": 0,
-   "avgEngagementSec": 0.0
+   "screenPageViews": 7,
+   "activeUsers": 6,
+   "userEngagementDuration": 47,
+   "avgEngagementSec": 6.7
+  },
+  {
+   "pagePath": "/ranking",
+   "pageTitle": "よく読まれている記事 - モノベース",
+   "screenPageViews": 1,
+   "activeUsers": 1,
+   "userEngagementDuration": 6,
+   "avgEngagementSec": 6.0
   }
  ],
- "organic_landing": [],
+ "organic_landing": [
+  {
+   "landingPage": "/",
+   "sessions": 2
+  }
+ ],
  "devices": [
   {
    "deviceCategory": "desktop",
-   "activeUsers": 2
+   "activeUsers": 4
   },
   {
    "deviceCategory": "mobile",
@@ -98,12 +131,12 @@
  "hosts": [
   {
    "hostName": "monobase.site",
-   "screenPageViews": 4
+   "screenPageViews": 8
   }
  ],
  "notes": [
-  "閲覧0の日が 4 日ありました。",
-  "検索（自然）からの訪問は 0 回で、全体の 0% です。",
+  "閲覧0の日が 1 日ありました。",
+  "検索（自然）からの訪問は 2 回で、全体の 29% です。",
   "3回以上読まれたのに平均10秒未満で離れているページ：/"
  ]
 }

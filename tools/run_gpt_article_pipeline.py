@@ -25,11 +25,6 @@ def slugs_with_content():
     }
 
 
-def all_slugs():
-    with open(os.path.join(ROOT, "content", "articles.json"), encoding="utf-8") as f:
-        return {a.get("slug") for a in json.load(f) if a.get("slug")}
-
-
 def published_slugs():
     with open(os.path.join(ROOT, "content", "articles.json"), encoding="utf-8") as f:
         articles = json.load(f)
@@ -99,8 +94,6 @@ def remove_failed_new(slugs):
         rejected = []
     for article in failed:
         rejected.append({"title": article.get("title"), "jan": article.get("jan"),
-                         "asin": article.get("asin"),
-                         "source_name": article.get("source_name"),
                          "urls": [article.get(k) for k in ("rakuten_url", "yahoo_url")
                                   if article.get(k)],
                          "reason": "GPT経路で目標品質に達しなかったため次候補へ切替"})
@@ -117,8 +110,6 @@ def main():
                     help="購入履歴ASINを優先して候補を再収集する")
     ap.add_argument("--order-offset", type=int, default=0,
                     help="購入履歴候補の探索開始位置")
-    ap.add_argument("--max-order-pages", type=int, default=0,
-                    help="購入履歴候補を照合する最大ページ数。0は候補プール全体")
     ap.add_argument("--orders-first", action="store_true",
                     help="1日5本のうち先に購入履歴由来を3本確保し、残りを通常候補で作る")
     ap.add_argument("--take", type=int, default=5, help="その日の目標記事数")
@@ -150,9 +141,6 @@ def main():
                      "--timeout", str(args.timeout)]
         if args.order_offset:
             order_cmd += ["--order-offset", str(args.order_offset)]
-        # 購入履歴を優先するが、候補プール全体の照合で通常候補を
-        # 遅延させない。1ページを有限試行して不足分は通常候補へ渡す。
-        order_cmd += ["--max-order-pages", "1"]
         if args.publish:
             order_cmd.append("--publish")
         if args.jev:
@@ -165,12 +153,9 @@ def main():
             print(f"目標達成: {args.take} 本（購入履歴由来 {order_published} 本）")
             return 0
         if pool_only:
-            # 購入履歴CSVを第一候補にする設定でも、Amazonの個別導線・画像・
-            # 根拠が揃わない候補だけで日次枠を止めない。ユーザー指定の
-            # フォールバックとして、残りは通常候補（Amazon導線なし可）へ
-            # 切り替え、同じ証拠ゲートとレビューを通す。
-            print(f"購入履歴候補プールで {order_published}/{args.take} 本。"
-                  f"残り {remaining} 本は通常候補へ切り替えます。")
+            print(f"購入履歴候補プールのみで {order_published}/{args.take} 本。"
+                  "通常候補へは切り替えず、次回枠へ繰り越します。")
+            return 1
         if order_code:
             print(f"購入履歴由来は {order_published}/3 本。残り {remaining} 本を通常候補へ切り替えます。")
         normal_cmd = [sys.executable, __file__, "--select", "--refresh-products",
@@ -190,9 +175,6 @@ def main():
         refresh = args.refresh_products
         order_refresh = args.refresh_order_products
         order_offset = max(0, args.order_offset)
-        # 1回の照合で複数候補が返るため、先に同じ candidates.json の
-        # 残りを使い切る。空になった時だけCSVの次ページを照合する。
-        reuse_order_candidates = False
         # 購入履歴は1ページで決め打ちせず、候補不成立なら別ページへ進む。
         # 1ページ30件を元CSVの行数ぶんだけ探索してから候補枯渇と判断する。
         # CSV全体を上限にする有限走査なので、無限再試行にはならない。
@@ -201,8 +183,6 @@ def main():
             max_order_pages = max(1, (order_history_rows() + order_page_size - 1)
                                   // order_page_size)
             max_batches = max(5, max_order_pages)
-            if args.max_order_pages > 0:
-                max_batches = min(max_batches, args.max_order_pages)
         else:
             max_batches = max(5, (target_count * 10 + batch_size - 1) // batch_size)
         for batch_no in range(max_batches):
@@ -211,14 +191,8 @@ def main():
                 break
             batch = min(batch_size, remaining)
             before = slugs_with_content()
-            before_all = all_slugs()
             selection = [sys.executable, "tools/gpt_select_products.py", "--take", str(batch)]
-            if order_refresh and reuse_order_candidates:
-                # 前回の照合済み候補から次の未処理候補を選ぶ。
-                # 不合格候補は candidates.rejected.json に記録されるため、
-                # make_drafts.py が同じ商品を再選択しない。
-                pass
-            elif order_refresh:
+            if order_refresh:
                 selection.append("--refresh-orders")
                 selection += ["--order-offset", str(order_offset)]
                 # 1ページ分ずつ先へ進める。前ページがレビュー不合格でも、
@@ -240,19 +214,11 @@ def main():
                 target.append("--dry-run")
             generated = subprocess.run(target, cwd=ROOT, check=False)
             after = slugs_with_content()
-            after_all = all_slugs()
             new_slugs = (after - before) if not args.dry_run else set()
-            blank_new = ((after_all - before_all) - new_slugs
-                         if not args.dry_run else set())
-            if blank_new:
-                remove_failed_new(blank_new)
             tried += len(new_slugs)
             if args.dry_run:
                 continue
             if not new_slugs:
-                # 照合済み候補を使い切ったので、次のループではCSVの
-                # 次ページを取りに行く。同じ空候補を再利用し続けない。
-                reuse_order_candidates = False
                 print("本文を作成できる候補がありません。次候補を探します。")
                 continue
             review = [sys.executable, "tools/gpt_review_article.py", *sorted(new_slugs),
@@ -267,9 +233,6 @@ def main():
             passed = reviewed_successes(new_slugs)
             succeeded |= passed
             remove_failed_new(new_slugs - passed)
-            # 今回の照合結果にまだ候補が残っている可能性があるため、
-            # 本文生成できた場合は次のループで再照合せず続ける。
-            reuse_order_candidates = bool(order_refresh and new_slugs)
             print(f"GPT経路: {len(succeeded)}/{target_count} 本を確保、"
                   f"今回試行 {tried} 本")
         if len(succeeded) < target_count:
