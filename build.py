@@ -241,6 +241,12 @@ def verified_review_stat(value):
 def indexable(a):
     if isinstance(a.get("index"), bool):
         return a["index"]
+    # 本文が薄い記事は、レビュー点数・特集などの免除があっても索引候補にしない。
+    # 2026-12-10: AdSense「有用性の低いコンテンツ」対策として下限を免除より前に置いた
+    # （それまでは全記事が85点以上で免除され、noindexが0本になっていた）。
+    body_chars = sum(len(p) for s in a.get("sections") or [] for p in s.get("paras") or [])
+    if body_chars < INDEX_MIN_BODY:
+        return False
     # 公開処理で根拠ゲートとGPTレビューを通過した記事は、公開後に
     # 閲覧数・レビュー件数の閾値で noindex へ戻さない。公開記事を
     # Search Console の対象外にするには、明示的に index=false を設定する。

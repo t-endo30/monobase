@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fetch_gsc_ranks import get_service, site_url  # noqa: E402
 from gsc_inspect import inspect  # noqa: E402
 
-NOINDEX_SINCE = datetime.date(2026, 9, 29)
+NOINDEX_SINCE = datetime.date(2026, 12, 10)  # 実際にnoindexが効き始めた日（9/29分は免除で無効だった）
 MIN_DAYS = 14
 MAX_STILL_INDEXED = 3
 BASE = "https://monobase.site"
