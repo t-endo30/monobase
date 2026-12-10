@@ -7,6 +7,14 @@
   <language>ja</language>
   <atom:link href="https://monobase.site/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>山崎実業デスクバー タワー</title>
+    <link>https://monobase.site/articles/tower-yamazaki</link>
+    <guid isPermaLink="true">https://monobase.site/articles/tower-yamazaki</guid>
+    <description>時計や鍵を机上で整えるデスクバー。公式仕様と楽天市場の声から向き不向きを整理。</description>
+    <category>日用品・雑貨</category>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
     <title>FIFINE K688｜USBだけで始められることが、K688の</title>
     <link>https://monobase.site/articles/fifine-usb-xlr-usb-pc-amplitank</link>
     <guid isPermaLink="true">https://monobase.site/articles/fifine-usb-xlr-usb-pc-amplitank</guid>
@@ -156,14 +164,6 @@
     <guid isPermaLink="true">https://monobase.site/articles/health-20261011</guid>
     <description>1食19.5gのたんぱく質。栄養成分、飲み方、原材料、利用者の声から購入前の確認点を整理。</description>
     <category>ヘルスケア</category>
-    <pubDate>Sun, 11 Oct 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>ヘアケアおすすめ5選の選び方</title>
-    <link>https://monobase.site/articles/feature-beauty-haircare-2</link>
-    <guid isPermaLink="true">https://monobase.site/articles/feature-beauty-haircare-2</guid>
-    <description>ヘアケア5商品の使う時間帯と仕上がり別の選び方を整理。</description>
-    <category>特集・まとめ</category>
     <pubDate>Sun, 11 Oct 2026 00:00:00 +0900</pubDate>
   </item>
 </channel>
