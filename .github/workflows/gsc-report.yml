@@ -3,7 +3,11 @@ name: GSC performance report
 # Search Console の「検索パフォーマンス」画面と同じ集計をログに出す。
 # 管理画面はログインが要るため人にしか開けないので、同じ数字をAPIから取る。
 # 何もコミット・pushしない、見るだけの診断（gsc-coverage.yml と同じ扱い）。
+# 2026-12-10: 週次scheduleを追加。結果はStep Summaryに加え、Issue（ラベル gsc-report）
+# でも届ける（ga-report.yml と同じ作法。前週のIssueは閉じる）。
 on:
+  schedule:
+    - cron: '0 0 * * 1'   # 毎週月曜 9:00 JST
   workflow_dispatch:
     inputs:
       days:
@@ -26,6 +30,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   report:
@@ -78,3 +83,23 @@ jobs:
             cat "$RUNNER_TEMP/inspect.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Issue で届ける
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo '## Search Console 検索パフォーマンス'
+            echo ''
+            echo '```'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+            echo ''
+            echo "実行: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > "$RUNNER_TEMP/issue.md"
+          gh label create gsc-report --color 0e8a16 --description "Search Console 週次レポート" 2>/dev/null || true
+          for n in $(gh issue list --state open --label gsc-report --json number -q '.[].number'); do
+            gh issue close "$n" --comment "新しい週次レポートを出しました。"
+          done
+          gh issue create --title "Search Console 週次レポート（$(date -u +%Y-%m-%d)）" \
+            --label gsc-report --body-file "$RUNNER_TEMP/issue.md"
