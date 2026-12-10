@@ -3549,6 +3549,28 @@ def render_article(a):
             </div>
           </div>
 '''
+        # 結論ボックス内に「向いている人／向いていない人」も出す（2026-12-10
+        # 構成改訂）。good_for / not_for の見出しだけを要約し、無い記事では
+        # 出さない（後方互換）。
+        def _fit_titles(key):
+            items = (a.get(key) or {}).get("items") or []
+            titles = [x.get("title", "") if isinstance(x, dict) else str(x)
+                      for x in items]
+            return "、".join([t for t in titles if t][:3])
+        fit_lines = []
+        if _fit_titles("good_for"):
+            fit_lines.append(
+                f"<li><strong>向いている人：</strong>{e(_fit_titles('good_for'))}</li>")
+        if _fit_titles("not_for"):
+            fit_lines.append(
+                f"<li><strong>向いていない人：</strong>{e(_fit_titles('not_for'))}</li>")
+        fit = ""
+        if fit_lines:
+            fit = ('          <div class="summary-body">\n'
+                   '            <div class="summary-3lines">向いている人／向いていない人</div>\n'
+                   '            <ul class="summary-list">\n'
+                   + "".join(f"              {li}\n" for li in fit_lines)
+                   + "            </ul>\n          </div>\n")
         cta = shop_buttons(a, price_note(a))
         add(f'''        <section class="summary-box">
           <div class="summary-head">{mark(a.get("verdict_title","結論"))}</div>
@@ -3557,7 +3579,7 @@ def render_article(a):
             <ul class="summary-list">
 {items}            </ul>
           </div>
-{gb}{cta}        </section>
+{fit}{gb}{cta}        </section>
 ''')
 
     # 目次。特集は固定の汎用見出しを並べず、記事ごとの sections を主軸にする。
@@ -3596,7 +3618,7 @@ def render_article(a):
         elif official_link(a):                toc.append(("spec", "メーカー公式情報"))
         for i, sec in enumerate(a.get("sections", []), start=1):
             toc.append((f"sec-note{i}", sec.get("heading", "")))
-        if a.get("voices"):                   toc.append(("sec-voice", "共通の不満点と対処法"))
+        if a.get("voices"):                   toc.append(("sec-voice", "利用者の声"))
         if a.get("next_problem", {}).get("items"): toc.append(("sec-next", "次に困りそうなこと"))
         if a.get("faq"):                      toc.append(("sec-faq", "よくある質問"))
         if featured_in(a, p):                 toc.append(("sec-featured-in", "この商品を比較した特集"))
@@ -3781,12 +3803,27 @@ def render_article(a):
         add(shop_buttons_mid(a, "section", i,
                              price_note(a)))
 
-    # 口コミ・対策
+    # 口コミ・対策。良い声と気になる声を分けて出す（2026-12-10 構成改訂）。
+    # 以前は肯定的な声も「気になる点と、その対策」の見出しの下に並び、
+    # 見出しと中身がずれていた。
     if a.get("voices"):
-        add(f'          <h2 id="sec-voice">気になる点と、その対策</h2>\n')
+        _pos = [v for v in a["voices"] if not v.get("negative")]
+        _neg = [v for v in a["voices"] if v.get("negative")]
+        if _pos and _neg:
+            _vhead = "利用者の声（良い声と気になる声）"
+        elif _neg:
+            _vhead = "気になる点と、その対策"
+        else:
+            _vhead = "利用者の声（良い声）"
+        add(f'          <h2 id="sec-voice">{_vhead}</h2>\n')
         if a.get("voices_intro"):
             add(f'          <p>{a["voices_intro"]}</p>\n')
-        for v in a["voices"]:
+        _prev_neg = None
+        for v in _pos + _neg:
+            if _pos and _neg and bool(v.get("negative")) != _prev_neg:
+                _prev_neg = bool(v.get("negative"))
+                _glabel = "気になる声と、その対策" if _prev_neg else "良い声"
+                add(f'          <p><strong>{_glabel}</strong></p>\n')
             st = (f'<span class="voice-stars">{stars(v["stars"])}</span>'
                   if v.get("stars") else "")
             neg = " is-negative" if v.get("negative") else ""

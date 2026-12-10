@@ -129,6 +129,25 @@ def scan(a):
                 hits.append(("形の崩れ", f"{key}[{i}]",
                              '文字列か {"title":…, "text":…} にする'))
 
+    # 本文の無い節。build.py の公開前検査（validate_articles）と同じ条件で、
+    # レビュー段階で止める。2026-12-10、レビューで fixed の sections が
+    # paras を空にした記事が合格・published になり、build で止まって
+    # push ごと失敗したため。
+    for i, sec in enumerate(a.get("sections") or []):
+        body = [p for p in (sec.get("paras") or [])
+                if isinstance(p, str) and p.strip()]
+        junk = [p for p in (sec.get("paras") or []) if not isinstance(p, str)]
+        head = (sec.get("heading") or "").strip()
+        if junk:
+            hits.append(("形の崩れ", f"sections[{i}]「{head}」",
+                         "paras に文字列でない値が入っています"))
+        elif not body and not sec.get("aside") and not sec.get("point"):
+            hits.append(("本文が空", f"sections[{i}]「{head or '(見出しなし)'}」",
+                         "本文・補足・ポイントがすべて空です"))
+        if not head and body:
+            hits.append(("見出しなし", f"sections[{i}]",
+                         "本文があるのに見出しがありません"))
+
     # ---- 2026-09-03 に統合した品質ルール --------------------------------
     # 打ち消し・疑問の文脈は拾わない（「実測したわけではありません」
     # 「購入前に実測してください」「治りますか？」は問題ない）。
@@ -209,6 +228,54 @@ def scan(a):
         hits.append(("分量", "本文", f"{n:,}字（下限 {floor:,}）"))
     if n > MAX_CHARS:
         hits.append(("分量", "本文", f"{n:,}字（上限 {MAX_CHARS:,}）"))
+
+    # ---- 2026-12-10 構成改訂の機械チェック -------------------------------
+    # 結論ボックス（verdict_title / summary）が空だと冒頭で判断できない。
+    if not (a.get("verdict_title") or "").strip():
+        hits.append(("結論ボックス不足", "verdict_title",
+                     "一言結論が空です"))
+    if not a.get("summary"):
+        hits.append(("結論ボックス不足", "summary",
+                     "3行でわかる結論が空です"))
+    # FAQの二重表示。よくある質問は faq から自動で出るので、本文側に
+    # FAQ見出しを重ねない（英語見出し含む）。
+    for i, sec in enumerate(a.get("sections") or []):
+        head = (sec.get("heading") or "").strip()
+        if head in ("FAQ", "よくある質問") or "Frequently Asked" in head:
+            hits.append(("FAQの二重表示", f"sections[{i}]「{head}」",
+                         "よくある質問は faq から自動表示されます。"
+                         "本文に見出しを重ねない"))
+    for path, s in texts({k: a.get(k) for k in
+                          ("sections", "conclusion", "voices_after")}):
+        if "Frequently Asked Questions" in s:
+            hits.append(("FAQの二重表示", path,
+                         "英語のFAQ見出しが本文に入っています"))
+    # 口コミの良い声・悪い声の分離と、見出しと中身の一致。
+    voices = [v for v in (a.get("voices") or []) if isinstance(v, dict)]
+    if len(voices) >= 2 and not any(v.get("negative") for v in voices):
+        note = (a.get("voices_after") or "") + (a.get("voices_intro") or "")
+        if "確認できなかった" not in note:
+            hits.append(("口コミの偏り", "voices",
+                         "良い声だけです。不満の声が確認できない場合は"
+                         " voices_after にその旨を明記する（作らない）"))
+    for i, v in enumerate(voices):
+        head = v.get("heading") or ""
+        if not v.get("negative") and any(
+                w in head for w in ("気になる", "不満", "デメリット", "残念")):
+            hits.append(("見出しと中身のずれ", f"voices[{i}]「{head}」",
+                         "肯定的な声に否定的な見出しが付いています"))
+        if v.get("negative") and any(
+                w in head for w in ("評価する", "評価され", "満足", "好評")):
+            hits.append(("見出しと中身のずれ", f"voices[{i}]「{head}」",
+                         "気になる声に肯定的な見出しが付いています"))
+    # タイトルに「デメリット」を入れたら、本文に独立セクションが要る。
+    if "デメリット" in (a.get("title") or ""):
+        heads = [(s.get("heading") or "") for s in a.get("sections") or []]
+        if not any(any(w in h for w in ("デメリット", "注意点", "不満"))
+                   for h in heads):
+            hits.append(("デメリット節の不足", "sections",
+                         "タイトルに「デメリット」があるのに、"
+                         "デメリット・注意点を扱う見出しがありません"))
 
     # 同じ指摘は1回だけ
     return list(dict.fromkeys(hits))
