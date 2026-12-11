@@ -37,7 +37,7 @@ echo "pipeline exit code: $PIPE_RC"
 python3 tools/rewrite_thin_articles.py --limit 1 || echo "警告: 薄い記事の増強で問題がありましたが続行します"
 
 # Amazon ASIN後付け（失敗しても公開は止めない）
-python3 tools/backfill_amazon_asin.py --limit 6 || echo "警告: ASIN後付けで問題がありましたが続行します"
+python3 tools/backfill_amazon_asin.py --limit 12 || echo "警告: ASIN後付けで問題がありましたが続行します"
 
 if ! python3 build.py; then
   echo "エラー: build.py が失敗したため push しません"

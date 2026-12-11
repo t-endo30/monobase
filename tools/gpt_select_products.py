@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # GitHub Actions の workflow_dispatch 入力にはサイズ上限があるため、
 # 購入履歴候補を一度に送りすぎない。外部API照合は商品ごとに待ち時間が
 # 発生するため、10件単位で区切って候補不足時だけ次ページへ進む。
-ORDER_PAGE_SIZE = 10
+ORDER_PAGE_SIZE = 30
 WATCH_TIMEOUT_SECONDS = 600
 
 
@@ -84,6 +84,47 @@ def order_items(limit=80, offset=0):
     return selected[max(0, int(offset)):max(0, int(offset)) + max(0, int(limit))]
 
 
+def _evidence_score(item):
+    return (bool(item.get("official_url") and item.get("facts"))
+            + bool(item.get("review_texts")))
+
+
+def merge_candidate_pool(new_items):
+    """候補プールを上書きせず、証拠補完済みの候補を次バッチへ残す。
+
+    以前はバッチごとに candidates.json を丸ごと置き換えていたため、
+    enrich でそろえた公式資料・レビュー本文が次の候補取得で消え、
+    同じ候補の証拠補完を繰り返していた。ASIN（無ければ個別URL）で
+    突き合わせ、証拠の多い方を残す。
+    """
+    path = os.path.join(ROOT, "content", "candidates.json")
+    existing = []
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        existing = data.get("items") or []
+    except (OSError, ValueError):
+        existing = []
+    merged = {}
+    for item in list(existing) + list(new_items):
+        if not isinstance(item, dict):
+            continue
+        key = (str(item.get("asin") or "").upper()
+               or item.get("rakuten_url") or item.get("yahoo_url")
+               or item.get("name"))
+        if not key:
+            continue
+        old = merged.get(key)
+        if old is None or _evidence_score(item) >= _evidence_score(old):
+            merged[key] = item
+    items = sorted(
+        merged.values(),
+        key=lambda x: (-_evidence_score(x),
+                       -(1 if x.get("asin") else 0),
+                       -int(x.get("reviews") or 0)))
+    return items[:80]
+
+
 def refresh_order_candidates(limit, offset=0):
     """購入履歴由来候補を、Secretsを持つGitHub Actionsで照合する。"""
     if not shutil.which("gh"):
@@ -92,7 +133,7 @@ def refresh_order_candidates(limit, offset=0):
     try:
         # 前ページが条件不足でも候補プールの次の商品へ進める。10件単位に
         # することで、外部APIの応答待ちで1回の実行全体が長時間止まらない。
-        page_size = max(ORDER_PAGE_SIZE, limit * 4)
+        page_size = max(ORDER_PAGE_SIZE, limit)
         items = order_items(page_size, offset=offset)
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"購入履歴候補を準備できません: {exc}", file=sys.stderr)
@@ -153,8 +194,14 @@ def refresh_order_candidates(limit, offset=0):
         if not all(x.get("source") == "amazon_order_history" for x in items):
             print("購入履歴由来でない候補が混入したため採用しません", file=sys.stderr)
             return 1
-        shutil.copy2(source, os.path.join(ROOT, "content", "candidates.json"))
-        print(f"購入履歴由来の照合済み候補 {len(items)} 件を取得しました")
+        pooled = merge_candidate_pool(items)
+        with open(os.path.join(ROOT, "content", "candidates.json"), "w",
+                  encoding="utf-8") as handle:
+            json.dump({"generated": time.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+                       "count": len(pooled), "items": pooled},
+                      handle, ensure_ascii=False, indent=1)
+        print(f"購入履歴由来の照合済み候補 {len(items)} 件を取得し、"
+              f"候補プールは {len(pooled)} 件になりました")
     return 0
 
 
@@ -219,8 +266,13 @@ def refresh_candidates(limit):
             print("候補artifactにcandidates.jsonがありません", file=sys.stderr)
             return 1
         with open(source, encoding="utf-8") as handle:
-            json.load(handle)
-        shutil.copy2(source, os.path.join(ROOT, "content", "candidates.json"))
+            data = json.load(handle)
+        pooled = merge_candidate_pool(data.get("items") or [])
+        with open(os.path.join(ROOT, "content", "candidates.json"), "w",
+                  encoding="utf-8") as handle:
+            json.dump({"generated": time.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+                       "count": len(pooled), "items": pooled},
+                      handle, ensure_ascii=False, indent=1)
     return 0
 
 
@@ -234,6 +286,8 @@ def main():
     ap.add_argument("--order-offset", type=int, default=0,
                     help="購入履歴候補の探索開始位置（カテゴリ巡回後）")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--require-amazon", action="store_true",
+                    help="ASINまたはAmazon個別商品URLのある候補だけ下書き化")
     args = ap.parse_args()
     if args.refresh_orders:
         code = refresh_order_candidates(args.limit, offset=args.order_offset)
@@ -243,7 +297,13 @@ def main():
         code = refresh_candidates(args.limit)
         if code:
             return code
+    # 下書き化の前に、候補へ公式資料とレビュー本文の証拠を補う。
+    # 購入履歴由来の候補は個別URLと口コミ件数しか持たず、そのままだと
+    # 公開前の証拠ゲートで全件止まるため。失敗しても選定は続行する。
+    run(["tools/enrich_candidates.py", "--limit", "24"])
     draft = ["tools/make_drafts.py", "--take", str(args.take)]
+    if args.require_amazon:
+        draft.append("--require-amazon")
     if args.dry_run:
         draft.append("--dry-run")
     return run(draft)

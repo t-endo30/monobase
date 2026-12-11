@@ -138,7 +138,8 @@ def make_candidate(item, shops):
                   for k, v in chosen.items()},
         "reviews": max(int(v.get("reviews") or 0) for v in chosen.values()),
         "rating": max(float(v.get("rating") or 0) for v in chosen.values()),
-        "price": min(int(v.get("price") or 0) for v in chosen.values() if v.get("price")),
+        "price": min([int(v.get("price") or 0) for v in chosen.values()
+                      if v.get("price")] or [0]),
     }
 
 
@@ -172,23 +173,24 @@ def main():
                     shops["rakuten"] = rk_match
         except Exception as exc:  # noqa: BLE001
             print(f"楽天照合失敗: {exc}", file=sys.stderr)
-        # 片方の個別商品ページで条件を満たせば十分。楽天で一致した
-        # 商品はYahoo!を呼ばず、API待ちを半分にする。
-        if not rk_match:
-            time.sleep(1)
-            try:
-                if yh_id:
-                    yh_match = best(yahoo_search(yh_id, query=query), name, category)
-                    if yh_match:
-                        shops["yahoo"] = yh_match
-            except Exception as exc:  # noqa: BLE001
-                print(f"Yahoo照合失敗: {exc}", file=sys.stderr)
+        # 楽天・Yahoo!の両方を照合する。証拠補完でレビュー本文を取る際、
+        # 片方が503でももう片方へ切り替えられるようにするため。
+        time.sleep(1)
+        try:
+            if yh_id:
+                yh_match = best(yahoo_search(yh_id, query=query), name, category)
+                if yh_match:
+                    shops["yahoo"] = yh_match
+        except Exception as exc:  # noqa: BLE001
+            print(f"Yahoo照合失敗: {exc}", file=sys.stderr)
         candidate = make_candidate(item, shops)
         if candidate:
             out.append(candidate)
-        if len(out) >= args.limit:
-            break
         time.sleep(1)
+    # レビュー件数が多い（証拠がそろいやすい）候補を先に渡す。
+    out.sort(key=lambda x: (-int(x.get("reviews") or 0),
+                            -float(x.get("rating") or 0)))
+    out = out[:args.limit]
     payload = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
                "count": len(out), "items": out}
     with open(args.out, "w", encoding="utf-8") as f:

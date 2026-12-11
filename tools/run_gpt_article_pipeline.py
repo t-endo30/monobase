@@ -10,7 +10,7 @@ import sys
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORDER_PAGE_SIZE = 10
+ORDER_PAGE_SIZE = 30
 
 
 def slugs_with_content():
@@ -94,6 +94,7 @@ def remove_failed_new(slugs):
         rejected = []
     for article in failed:
         rejected.append({"title": article.get("title"), "jan": article.get("jan"),
+                         "asin": article.get("asin"),
                          "urls": [article.get(k) for k in ("rakuten_url", "yahoo_url")
                                   if article.get(k)],
                          "reason": "GPT経路で目標品質に達しなかったため次候補へ切替"})
@@ -123,6 +124,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--publish", action="store_true", help="レビュー合格記事だけ公開")
     ap.add_argument("--jev", action="store_true")
+    ap.add_argument("--require-amazon", action="store_true",
+                    help="ASIN/Amazon個別URLのある候補だけ記事化する")
     args = ap.parse_args()
     if args.drafts and args.slugs:
         ap.error("--drafts と slug は同時に指定しません")
@@ -145,6 +148,9 @@ def main():
             order_cmd.append("--publish")
         if args.jev:
             order_cmd.append("--jev")
+        # Amazonアソシエイト審査向けに、購入履歴（ASIN確定）を本線とし、
+        # 通常候補へ切り替わる場合もASINのある候補だけを記事化する。
+        order_cmd.append("--require-amazon")
         published_before = published_slugs()
         order_code = subprocess.run(order_cmd, cwd=ROOT, check=False).returncode
         order_published = len(published_slugs() - published_before)
@@ -166,6 +172,7 @@ def main():
             normal_cmd.append("--publish")
         if args.jev:
             normal_cmd.append("--jev")
+        normal_cmd.append("--require-amazon")
         return subprocess.run(normal_cmd, cwd=ROOT, check=False).returncode
     if args.select:
         target_count = max(1, args.take)
@@ -182,7 +189,10 @@ def main():
             order_page_size = ORDER_PAGE_SIZE
             max_order_pages = max(1, (order_history_rows() + order_page_size - 1)
                                   // order_page_size)
-            max_batches = max(5, max_order_pages)
+            # 1回の実行で購入履歴全体を走査すると数時間かかる。候補プールに
+            # 証拠補完済み候補が残るので、1回あたり10ページ（300件）で区切り、
+            # 次回枠へ繰り越す。
+            max_batches = max(5, min(10, max_order_pages))
         else:
             max_batches = max(5, (target_count * 10 + batch_size - 1) // batch_size)
         for batch_no in range(max_batches):
@@ -192,6 +202,8 @@ def main():
             batch = min(batch_size, remaining)
             before = slugs_with_content()
             selection = [sys.executable, "tools/gpt_select_products.py", "--take", str(batch)]
+            if args.require_amazon:
+                selection.append("--require-amazon")
             if order_refresh:
                 selection.append("--refresh-orders")
                 selection += ["--order-offset", str(order_offset)]

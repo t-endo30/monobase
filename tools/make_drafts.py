@@ -217,8 +217,18 @@ def make_draft(c, site, taken):
     for key in ("rakuten_url", "yahoo_url", "amazon_url"):
         if c.get(key):
             a[key] = c[key]
-    if c.get("asin"):
-        a["asin"] = c["asin"]
+    # ASINは購入履歴・候補照合で確定した値をそのまま記事へ引き継ぐ。
+    # amazon_url しか無い候補はURLからASINを取り出し、asin しか無い
+    # 候補は個別商品URLを補う（タグ付きリンク生成は asin が起点）。
+    asin = str(c.get("asin") or "").strip().upper()
+    if not ASIN_RE.fullmatch(asin):
+        m = re.search(r"/(?:dp|gp/product|gp/aw/d)/([A-Z0-9]{10})(?:[/?#]|$)",
+                      str(c.get("amazon_url") or ""), re.I)
+        asin = m.group(1).upper() if m else ""
+    if asin:
+        a["asin"] = asin
+        if not has_amazon_product(a.get("amazon_url")):
+            a["amazon_url"] = f"https://www.amazon.co.jp/dp/{asin}"
     # 候補集めの時点で掴んでいる商品写真を引き継ぐ。これは商品名で
     # 検索し直したものではなく、上で入れた _url が指している商品
     # そのものの写真なので、別商品を掴む心配が無い。
@@ -315,6 +325,8 @@ def main():
                     help="メーカー名・型番を特定できない候補も下書きにする")
     ap.add_argument("--fill-existing", action="store_true",
                     help="Amazon個別商品導線が無い既存記事を報告する")
+    ap.add_argument("--require-amazon", action="store_true",
+                    help="site.jsonの設定によらずASIN/Amazon個別URLを必須にする")
     args = ap.parse_args()
 
     if args.fill_existing:
@@ -370,6 +382,21 @@ def main():
             for u in r.get("urls", []):
                 seen_url.add(url_key(u))
 
+    # 証拠がそろい、ASINが確定している候補から下書き化する。
+    # 以前は候補JSONの並び順のまま選び、証拠不足の購入履歴候補を
+    # 生成・レビューまで進めて落とし、通常候補へ逃げていた。
+    def candidate_priority(c):
+        evidence = bool(c.get("official_url") and c.get("facts")
+                        and c.get("review_texts"))
+        amazon = (has_amazon_product(c.get("asin"))
+                  or has_amazon_product(c.get("amazon_url")))
+        return (-(1 if evidence else 0),
+                -(1 if c.get("source") == "amazon_order_history" and amazon else 0),
+                -(1 if amazon else 0),
+                -int(c.get("reviews") or 0),
+                -float(c.get("rating") or 0))
+    cands = sorted(cands, key=candidate_priority)
+    seen_asin = {str(a.get("asin") or "").upper() for a in arts if a.get("asin")}
     made = []
     unidentifiable = []
     for c in cands:
@@ -396,7 +423,7 @@ def main():
         # できる候補だけを本文生成へ送る。
         has_amazon = (has_amazon_product(c.get("asin")) or
                       has_amazon_product(c.get("amazon_url")))
-        if require_amazon_product() and not has_amazon:
+        if (args.require_amazon or require_amazon_product()) and not has_amazon:
             print(f"Amazon個別商品導線不足のため事前スキップ: {name[:50]}")
             continue
         has_shop_url = bool(c.get("rakuten_url") or c.get("yahoo_url"))
@@ -415,20 +442,21 @@ def main():
             "content/candidates.json")
         has_evidence = bool(
             c.get("official_url") and c.get("facts") and
-            c.get("source_notes") and c.get("review_texts"))
-        # 購入履歴経路はモール照合段階でASIN・個別URL・画像・レビュー条件を
-        # 満たしている。公式ページとレビュー本文はGPT生成前の調査で補い、
-        # 最終公開時の article_evidence / GPTレビューで必ず再判定する。
-        # ここで証拠ゲートを緩めるのはこの専用sourceに限定し、通常候補は
-        # 従来どおり本文生成前に落とす。
-        order_history_candidate = c.get("source") == "amazon_order_history"
-        if normal_candidates and not has_evidence and not order_history_candidate:
+            c.get("review_texts"))
+        # 購入履歴候補も例外にしない。以前は証拠不足のまま下書き化して
+        # 生成・レビューで落とし、時間を消費したうえ通常候補へ切り替わり、
+        # ASINの無い記事が公開されていた。証拠がそろった候補だけを
+        # 本文生成へ送り、不足分は次の候補ページの証拠補完へ回す。
+        if normal_candidates and not has_evidence:
             print(f"公式資料・レビュー本文不足のため事前スキップ: {name[:50]}")
             continue
         # すでに書いた商品は飛ばす。型番が取れる商品は、共通する商品名の
         # 先頭より型番を優先する。同じシリーズでもW3202100とW3202106の
         # ようにSKUが異なる場合まで、名前の先頭一致だけで落とさない。
         candidate_models = model_codes(name)
+        cand_asin = str(c.get("asin") or "").strip().upper()
+        if cand_asin and cand_asin in seen_asin:
+            continue
         if c.get("jan") and str(c["jan"]) in seen_jan:
             continue
         if any(url_key(c.get(k)) in seen_url for k in ("rakuten_url", "yahoo_url")
@@ -440,6 +468,8 @@ def main():
             continue
         seen_name.add(name[:20])
         seen_models |= candidate_models
+        if cand_asin:
+            seen_asin.add(cand_asin)
         if c.get("jan"):
             seen_jan.add(str(c["jan"]))
         for k in ("rakuten_url", "yahoo_url"):
