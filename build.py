@@ -202,20 +202,17 @@ def refresh_editorial_titles(items):
             continue
         for key in ("title", "list_title"):
             value = str(a.get(key) or "").strip()
-            marked = marker.search(value)
-            if marked:
-                base = marker.sub("｜", value, count=1).strip()
-            else:
-                base = suffix.sub("", value).strip()
+            # 検索語（口コミ/レビュー/評判）は集客のため残す（2026-12-11）。
+            # 以前はここで検索語を剥がして35字に切っており、タイトル検索語
+            # 寄せが<title>に反映されなかった。判断軸付きの題はそのまま使う。
+            if marker.search(value):
+                continue
+            base = suffix.sub("", value).strip()
             if base == value or not base:
                 continue
-            if "｜" in base:
-                subject, tail = base.split("｜", 1)
-                a[key] = f"{subject.strip()}｜{tail.strip()}"[:35]
-                continue
-            # 一覧で末尾が切れすぎないよう、主題を優先して35字以内にする。
-            tail = axis[:20]
-            a[key] = f"{base}｜{tail}"[:35]
+            # 「商品名＋検索語」だけの題には、検索語を残して判断軸を足す。
+            word = value[len(base):].strip()
+            a[key] = f"{base} {word}｜{axis[:20]}"
 
 
 refresh_editorial_titles(PUBLISHED)
