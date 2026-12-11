@@ -7,6 +7,14 @@
   <language>ja</language>
   <atom:link href="https://monobase.site/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>SwitchBot カーテン3｜朝の光で起きるためのQuietDrif</title>
+    <link>https://monobase.site/articles/switchbot-curtain3-w2400000</link>
+    <guid isPermaLink="true">https://monobase.site/articles/switchbot-curtain3-w2400000</guid>
+    <description>カーテン自動開閉のSwitchBot カーテン3を、公式仕様と利用者の声から整理。</description>
+    <category>家電</category>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 +0900</pubDate>
+  </item>
+  <item>
     <title>山崎実業デスクバー タワー</title>
     <link>https://monobase.site/articles/tower-yamazaki</link>
     <guid isPermaLink="true">https://monobase.site/articles/tower-yamazaki</guid>
@@ -156,14 +164,6 @@
     <guid isPermaLink="true">https://monobase.site/articles/fasoul-c2</guid>
     <description>1本を2回使用するFasoul C2の仕様と、対応スティック・充電・利用者の声の確認点を解説。</description>
     <category>日用品・雑貨</category>
-    <pubDate>Sun, 11 Oct 2026 00:00:00 +0900</pubDate>
-  </item>
-  <item>
-    <title>明治ザバス ホエイプロテイン100 リッチショコラ味</title>
-    <link>https://monobase.site/articles/health-20261011</link>
-    <guid isPermaLink="true">https://monobase.site/articles/health-20261011</guid>
-    <description>1食19.5gのたんぱく質。栄養成分、飲み方、原材料、利用者の声から購入前の確認点を整理。</description>
-    <category>ヘルスケア</category>
     <pubDate>Sun, 11 Oct 2026 00:00:00 +0900</pubDate>
   </item>
 </channel>
