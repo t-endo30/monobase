@@ -1199,8 +1199,13 @@ DOT_FONT_CSS_URL = ("https://fonts.googleapis.com/css2?family=DotGothic16"
                     "&text=" + urllib.parse.quote("".join(sorted(set(NAME))))
                     + "&display=swap")
 
+# preload は付けない。直後の stylesheet と同じ URL の二重指定になるため
+# （2026-12-11 集客改善の技術微修正）。フォント指定・非同期読み込み
+# （media="print" → onload で all）は従来どおり。DotGothic16 側は
+# text= でサイト名の文字だけに絞っているため、Noto Sans JP と
+# 1リクエストに統合すると text= が両書体に効いて本文フォントが
+# 欠ける。統合はしない。
 FONT_LINKS = (
-    f'<link rel="preload" as="style" href="{FONT_CSS_URL}">\n'
     f'<link rel="stylesheet" href="{FONT_CSS_URL}" media="print" '
     f'onload="this.media=\'all\';this.onload=null">\n'
     f'<noscript><link rel="stylesheet" href="{FONT_CSS_URL}"></noscript>\n'
@@ -1991,7 +1996,8 @@ def v2_card(a, p, no=None, flags=""):
     # 通常のタイルはカテゴリーを本文側の日付行へ置く。ランキングだけは
     # カルーセルの画像右上にカテゴリー札を重ねるため、画像内版を残す。
     cat_in = f'<span class="card-cat card-cat-in">&nbsp;{e(cat)}&nbsp;</span>' if no else ""
-    thumb = (f'<span class="card-thumb{tcls}"{tsrc}><img src="{e(src)}" alt="" loading="lazy" '
+    thumb = (f'<span class="card-thumb{tcls}"{tsrc}><img src="{e(src)}" '
+             f'alt="{e(title)}" loading="lazy" decoding="async" '
              f'onerror="this.onerror=null;this.src=\'{e(fallback)}\';this.closest(\'.card-thumb\').classList.remove(\'is-shop\')">'
              f'{rank}'
              # カテゴリーは写真の右下に札で乗せる（2026-09-28、ユーザー指摘）。
@@ -2048,7 +2054,8 @@ def v2_row(a, p, numbered=None, detail=False, flags="", feature_list=False):
     return (f'<a class="row-item" href="{p}articles/{e(a["slug"])}.html" '
             f'data-cat="{e(a.get("category",""))}" data-slug="{e(a["slug"])}" '
             f'data-date="{e(a.get("date",""))}"{fl}>'
-            f'<span class="thumb{tcls}"{tsrc}><img src="{e(src)}" alt="" loading="lazy" '
+            f'<span class="thumb{tcls}"{tsrc}><img src="{e(src)}" '
+            f'alt="{e(a.get("list_title") or a["title"])}" loading="lazy" decoding="async" '
             f'onerror="this.onerror=null;this.src=\'{e(fallback)}\';this.closest(\'.thumb\').classList.remove(\'is-shop\')">'
             f'{no}</span>'
             f'<span class="card-flags" aria-hidden="true"></span>'
@@ -2080,12 +2087,15 @@ def v2_cat_image(c, p):
        まだ決めていないカテゴリーは、そのカテゴリーの最新記事の写真で代用する。"""
     src = (c.get("image") or "").strip()
     if src:
-        return f'<img src="{p}{e(src)}" alt="" loading="lazy">'
+        # alt は空のまま: 直後にカテゴリー名の文字があり、代用写真は
+        # カテゴリーそのものではなく最新記事の商品写真のため、
+        # カテゴリー名を alt にすると画像内容と食い違う（装飾扱い）。
+        return f'<img src="{p}{e(src)}" alt="" loading="lazy" decoding="async">'
     # 代用に使うのは、モールの実物写真だけ。AIの絵はここでも使わない
     # （分野の顔として、実在しない商品の絵が出てしまう）。
     for a in PUBLISHED:
         if a.get("category") == c["key"] and shop_thumb(a)[0]:
-            return (f'<img src="{e(shop_thumb(a)[0])}" alt="" loading="lazy" '
+            return (f'<img src="{e(shop_thumb(a)[0])}" alt="" loading="lazy" decoding="async" '
                     f'referrerpolicy="no-referrer">')
     # 写真も記事もまだ無いカテゴリー。空のままだと、写真の並びの中で
     # そこだけ穴が開いて見えるので、ドット絵のアイコンを大きく出しておく。
@@ -2298,7 +2308,7 @@ def thumb(a, p):
     tcls = " is-shop" if is_shop else ""
     tsrc = thumb_attrs(a, is_shop, shop)
     return (f'<img src="{e(src)}" alt="{e(a.get("list_title") or a["title"])}" '
-            f'loading="lazy" width="1200" height="430">')
+            f'loading="lazy" decoding="async" width="1200" height="430">')
 
 KIND_LABEL = {"review": "レビュー", "roundup": "特集", "guide": "選び方",
               "sale": "セール", "howto": "使い方"}
@@ -2481,6 +2491,10 @@ def article_row(a, p, no=None, badge_on_thumb=False):
     date = f'<span class="arow-date">{e(d)}</span>' if d else ""
     rank = (f'<span class="arow-no arow-no-{no}">{no}</span>' if no else "")
     src, _ = visual_path(a, p)
+    # tcls/tsrc 未定義で NameError になる既存不具合の修正（2026-12-11）。
+    # src の選び方は変えず、枠属性だけ他カードと同じ形で付ける。
+    tcls = ""
+    tsrc = thumb_attrs(a, False, "")
     title = a.get("list_title") or a["title"]
     cat_label = e(CAT_LABEL.get(a["category"], ""))
     # カテゴリーの札の置き場所。
@@ -2499,7 +2513,7 @@ def article_row(a, p, no=None, badge_on_thumb=False):
         f'data-slug="{e(a["slug"])}" data-date="{e(a.get("date",""))}">\n'
         f'            <a class="arow-link" href="{p}articles/{e(a["slug"])}.html">\n'
         f'              <span class="arow-thumb{tcls}"{tsrc}>'
-        f'<img src="{e(src)}" alt="" loading="lazy" decoding="async" '
+        f'<img src="{e(src)}" alt="{e(title)}" loading="lazy" decoding="async" '
         f'width="1200" height="430">'
         f'<span class="card-flags" aria-hidden="true"></span>{rank}{thumb_badge}</span>\n'
         f'              <span class="arow-body">\n'
@@ -3274,7 +3288,7 @@ def official_link(a):
         return (f'          <a class="official-ogp" href="{e(url)}" '
                 f'target="_blank" rel="nofollow noopener">'
                 f'<span class="official-ogp-thumb">'
-                f'<img src="{e(img)}" alt="" loading="lazy" decoding="async"></span>'
+                f'<img src="{e(img)}" alt="{e(title)}" loading="lazy" decoding="async"></span>'
                 f'<span class="official-ogp-body">'
                 f'<span class="official-ogp-title">{e(title) or label}</span>'
                 f'<span class="official-ogp-host">{e(host)} '
@@ -4118,10 +4132,10 @@ def feature_banner(a, p):
        無ければ文字入りのSVGを自動生成して当てる。"""
     if a.get("banner"):
         return (f'<img src="{p}{e(a["banner"])}" alt="{e(a.get("list_title") or a["title"])}" '
-                f'loading="lazy" width="1200" height="300">')
+                f'loading="lazy" decoding="async" width="1200" height="300">')
     src, _ = visual_path(a, p)
     return (f'<img src="{e(src)}" alt="{e(a.get("list_title") or a["title"])}" '
-            f'loading="lazy" width="1200" height="300">')
+            f'loading="lazy" decoding="async" width="1200" height="300">')
 
 
 def feature_cards(p):
@@ -4290,8 +4304,10 @@ def cat_finder(p):
         newest = max(items, key=lambda a: a.get("updated") or a.get("date") or "")
         src, _ = visual_path(newest, p)
         rows += (f'          <a class="cf-tile" href="{p}category-{c["key"]}.html">\n'
+                 # alt は空のまま（v2_cat_image と同じ理由: 画像は最新記事の
+                 # もので、直後にカテゴリー名の文字がある装飾扱い）。
                  f'            <span class="cf-thumb"><img src="{e(src)}" alt="" '
-                 f'loading="lazy" width="1200" height="430"></span>\n'
+                 f'loading="lazy" decoding="async" width="1200" height="430"></span>\n'
                  f'            <span class="cf-body">\n'
                  f'              <span class="cf-label">{icon(c["key"])}{e(c["label"])}</span>\n'
                  f'              <span class="cf-count">{len(items)} 記事</span>\n'
