@@ -177,6 +177,9 @@ PUBLISHED = sorted([a for a in ARTICLES
                     and has_publishable_review(a)],
                    key=lambda a: a.get("date", ""), reverse=True)
 
+# next_problem の内部リンク解決用。公開対象に実在する記事だけを引ける。
+PUBLISHED_BY_SLUG = {a["slug"]: a for a in PUBLISHED if a.get("slug")}
+
 
 def refresh_editorial_titles(items):
     """機械的な「商品名＋口コミ」だけの表示を、本文の論点へ寄せる。
@@ -3872,7 +3875,19 @@ def render_article(a):
         add('          <div class="next-grid">\n')
         for it in np_["items"]:
             link = ""
-            if it.get("link_url") and it.get("link_label"):
+            # 内部リンクは slug 指定のみ。本文にURLは書かせない。
+            # 公開対象に実在する記事のときだけリンク化し、
+            # 存在しないslug・非公開・自分自身へのリンクは出さない。
+            target_slug = str(it.get("slug") or "").strip()
+            target = PUBLISHED_BY_SLUG.get(target_slug)
+            if target is not None and target_slug != slug:
+                label = str(it.get("link_label") or "").strip() or (
+                    f'{target.get("list_title") or target.get("title") or target_slug}'
+                    "の記事を見る")
+                link = (f'\n                <a class="next-link" '
+                        f'href="{p}articles/{e(target_slug)}.html">'
+                        f'{e(label)} <span aria-hidden="true">→</span></a>')
+            elif not target_slug and it.get("link_url") and it.get("link_label"):
                 link = (f'\n                <a class="next-link" href="{p}{e(it["link_url"])}">'
                         f'{e(it["link_label"])} <span aria-hidden="true">→</span></a>')
             add(f'''            <div class="next-card">
