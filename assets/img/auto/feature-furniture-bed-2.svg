@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" role="img" aria-label="寝具2選比較｜敷布団の選び方">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" role="img" aria-label="敷布団・布団セットおすすめ2選比較｜口コミとデメリットで選ぶ">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#2E4470"/>
@@ -16,11 +16,12 @@
   <circle cx="1080" cy="140" r="330" fill="#FFFFFF" fill-opacity=".06"/>
   <circle cx="1080" cy="140" r="200" fill="#FFFFFF" fill-opacity=".05"/>
   <circle cx="90" cy="1130" r="260" fill="#FFFFFF" fill-opacity=".05"/>
-  <rect x="100" y="360" width="160" height="76" rx="38" fill="#FFFFFF"/>
-  <text x="180" y="416" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="50" font-weight="800" fill="#1B2640">特集</text>
-  <text x="286.0" y="416" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="48" font-weight="600" fill="#FFFFFF" fill-opacity=".82">寝具</text>
-  <text x="600" y="614" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="150" font-weight="800" fill="#FFFFFF" letter-spacing="-3.0">寝具<tspan fill="#FFD36B">2選</tspan>比較</text>
-  <text x="600" y="745" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="62" font-weight="600" fill="#FFFFFF" fill-opacity=".78">敷布団の選び方</text>
+  <rect x="100" y="316" width="160" height="76" rx="38" fill="#FFFFFF"/>
+  <text x="180" y="371" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="50" font-weight="800" fill="#1B2640">特集</text>
+  <text x="286.0" y="371" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="48" font-weight="600" fill="#FFFFFF" fill-opacity=".82">寝具</text>
+  <text x="600" y="535" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="111" font-weight="800" fill="#FFFFFF" letter-spacing="-2.2">敷布団・布団セット</text>
+  <text x="600" y="670" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="111" font-weight="800" fill="#FFFFFF" letter-spacing="-2.2">おすすめ<tspan fill="#FFD36B">2選</tspan>比較</text>
+  <text x="600" y="789" text-anchor="middle" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="62" font-weight="600" fill="#FFFFFF" fill-opacity=".78">口コミとデメリットで選ぶ</text>
   <rect x="100" y="848" width="120" height="8" rx="4" fill="#FFD36B"/>
   <text x="1100" y="866" text-anchor="end" font-family="&quot;Hiragino Sans&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, &quot;Noto Sans JP&quot;, &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, sans-serif" font-size="34" font-weight="700" letter-spacing="8" fill="#FFFFFF" fill-opacity=".6">MONOBASE</text>
 </svg>
