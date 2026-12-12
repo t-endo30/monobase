@@ -172,9 +172,27 @@ def is_feature_article(a):
             kind_of(a) in ("guide", "roundup"))
 
 
+# worker.template.js で旧URLから統合先へ301転送する記事。転送元を
+# 一覧・検索・内部リンクに残すと、リンク先がリダイレクトになる
+# （2026-12-12、gunze-agw112 が一覧に残っていた）。公開対象から外す。
+REDIRECT_SLUGS = {
+    "gunze-agw112",
+    "iris-panel-light-ceiling-review",
+    "o-neil-of-dublin-w",
+    "salonia-hk-slall",
+    "rsy-2-recolte",
+    "recolte-rsy-2",
+    "recolte-rsy-2-2",
+    "rsy-2-recolte-2",
+    "rsy-2-recolte-auto-cooking-pot-ok",
+    "rcp-7-recolte",
+    "recolte-capsule-cutter-bonne-rcp-3",
+}
+
 PUBLISHED = sorted([a for a in ARTICLES
                     if a.get("published") and has_publishable_thumbnail(a)
-                    and has_publishable_review(a)],
+                    and has_publishable_review(a)
+                    and a.get("slug") not in REDIRECT_SLUGS],
                    key=lambda a: a.get("date", ""), reverse=True)
 
 # next_problem の内部リンク解決用。公開対象に実在する記事だけを引ける。
@@ -5647,7 +5665,7 @@ def static_pages():
                           style="padding:56px 0 88px")
     out.append(("404.html", page(f"ページが見つかりません - {NAME}",
                                  "お探しのページは見つかりませんでした。キーワード検索やカテゴリーから、目的の記事をお探しください。", "", p,
-                                 f"{BASE_URL}/404.html", body404)))
+                                 f"{BASE_URL}/404.html", body404, noindex=True)))
 
     # お問い合わせフォーム（features.contact_form が true のときだけ生成）
     if FEAT.get("contact_form"):
@@ -6100,19 +6118,7 @@ def main():
     # worker.template.js で旧記事URLからカテゴリ・統合先へ301転送する記事も
     # 転送元をサイトマップへ載せない。転送元を掲載すると、Search Consoleで
     # 「ページにリダイレクトがあります」として扱われ、正規URLの評価を遅らせる。
-    sitemap_redirect_slugs = {
-        "gunze-agw112",
-        "iris-panel-light-ceiling-review",
-        "o-neil-of-dublin-w",
-        "salonia-hk-slall",
-        "rsy-2-recolte",
-        "recolte-rsy-2",
-        "recolte-rsy-2-2",
-        "rsy-2-recolte-2",
-        "rsy-2-recolte-auto-cooking-pot-ok",
-        "rcp-7-recolte",
-        "recolte-capsule-cutter-bonne-rcp-3",
-    }
+    sitemap_redirect_slugs = REDIRECT_SLUGS
     urls += [(f'{BASE_URL}/articles/{a["slug"]}.html', "0.9", mod(a))
              for a in PUBLISHED
              if indexable(a) and a.get("slug") not in sitemap_redirect_slugs]
