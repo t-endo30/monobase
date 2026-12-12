@@ -1610,7 +1610,7 @@ var monoPromos = (function () {
    を付け、面が渡りきるまでの残り時間だけ遷移を待たせる。
    待っているあいだは手ぶらではなく、遷移先の HTML を裏で読みに行く
    ので、待った時間はそのぶん次のページの表示が早くなる方に使われる。
-   カーソルのある機器と、動きを控える設定の人には掛けない。
+   カーソルのある機器には掛けない。端末の「動きを減らす」設定は見ない。
    ============================================================ */
 (function () {
   if (!window.matchMedia) return;
@@ -1620,11 +1620,9 @@ var monoPromos = (function () {
      幅は向きを変えると変わるので、そのつど見る */
   function phone() {
     return matchMedia('(hover:none)').matches
-        && matchMedia('(max-width:860px)').matches
-        && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+        && matchMedia('(max-width:860px)').matches;
   }
   if (!matchMedia('(hover:none)').matches) return;
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
 
   /* 面が渡る .2s と、そのあと文字が白へ変わり終わるまで（.14s 待って .08s）。
      動きが終わりきる .22s に、描き始めの1フレームぶんを足して待つ */
@@ -2752,13 +2750,11 @@ var monoPromos = (function () {
    ・数字帯のカウントアップ（一度だけ、約700ms）
    ・カード出現（画面に入ったものだけ一度だけ、横並びは45msずつ遅らせる）
    ・お気に入りのハートが一度だけ少し膨らむ
-   動きを減らす設定では何もしない（最初から完成状態）。
+   端末の「動きを減らす」設定は見ず、設定にかかわらず動かす。
    JSが失敗しても本文とカードは表示される形にしてある。
    ============================================================ */
 (function () {
   'use strict';
-  var reduced = window.matchMedia
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---- 数字カウントアップ ---- */
   function countUp(el) {
@@ -2789,7 +2785,7 @@ var monoPromos = (function () {
           && c.parentElement.classList.contains('is-feat-carousel'));
     });
     if (!cards.length) return;
-    if (reduced || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) return;
 
     /* 横並びの遅らせ幅は、同じ親の中での並び順で決める */
     var seen = new Map();
@@ -2822,7 +2818,7 @@ var monoPromos = (function () {
   }
 
   function init() {
-    if (!reduced && 'IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window) {
       var nums = document.querySelectorAll('.hs-val b, .hst-val b');
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -2838,7 +2834,7 @@ var monoPromos = (function () {
 
   /* お気に入りを付けたとき、ハートが一度だけ少し膨らむ */
   document.addEventListener('click', function (ev) {
-    if (reduced || !ev.target.closest) return;
+    if (!ev.target.closest) return;
     var fav = ev.target.closest('.mb-fav');
     if (!fav || !fav.classList.contains('is-on')) return;
     fav.classList.remove('mb-pop');

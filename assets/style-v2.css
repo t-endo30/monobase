@@ -79,9 +79,6 @@ body::before{
       url("img/bg-pc.jpg");
   }
 }
-@media (prefers-reduced-motion:reduce){
-  body::before{transform:none;}
-}
 /* 背景写真を出さない面。ヘッダー・フッター・ヒーローと、
    写真が透けると中身が読みにくくなるタイルや記事の面 */
 .v2-header,.v2-footer,.site-notice,
@@ -4606,10 +4603,6 @@ h1,h2,h3,h4,
   .faq-ac{interpolate-size:allow-keywords;}
   .faq-ac[open] .faq-ac-a{animation:none;}
 }
-@media (prefers-reduced-motion:reduce){
-  .faq-ac[open] .faq-ac-a{animation:none;}
-  .faq-ac::after{transition:none;}
-}
 
 /* 運営者情報・記事作成方針・プライバシーポリシーの箇条書きは、
    行の字を左で揃えたまま、まとまりごとページの中央に置く。
@@ -4765,9 +4758,6 @@ h1,h2,h3,h4,
   /* 押している間は沈めた影を優先する（波紋は止める） */
   .sec-more a:active{animation:none;}
 }
-@media (prefers-reduced-motion:reduce){
-  .sec-more a:hover{animation:none;}
-}
 
 /* ---- 他のボタンにも同じ波紋を当てる ----
    VIEW ALL と違って板の厚みを持たないので、輪だけを出す。
@@ -4784,11 +4774,6 @@ h1,h2,h3,h4,
   .btn-sub:active,
   .btn-solid:active,
   .btn-line:active{animation:none;}
-}
-@media (prefers-reduced-motion:reduce){
-  .btn-sub:hover,
-  .btn-solid:hover,
-  .btn-line:hover{animation:none;}
 }
 
 /* ---- タイルに出す閲覧数 ----
@@ -7082,22 +7067,8 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   to{opacity:1;transform:translate(-50%,0);}
 }
 
-/* ---- 動きを減らす設定では止め、最初から完成状態を表示する ---- */
-@media (prefers-reduced-motion:reduce){
-  .hero-title .tw,.hero-figure,.hero-sub,.hero-rule,
-  .hero-points > .hero-point,.hero-points > .hero-stat{animation:none;}
-  .mb-reveal{opacity:1;transform:none;transition:none;}
-  .card-grid.is-feat-carousel.is-ready > .card{
-    transform:none;transition:none;
-  }
-  .card-grid.is-feat-carousel > .card .card-thumb img{
-    transform:none;transition:none;
-  }
-  .card:hover,.row-item:hover,.cat-cell:hover{transform:none;}
-  .card:hover .card-thumb img,.row-item:hover .card-thumb img{transform:none;}
-  .sec-more a::after{transition:none;}
-  .mb-fav.mb-pop svg,.mb-tray{animation:none;}
-}
+/* 端末の「動きを減らす」設定は見ず、設定にかかわらず動かす
+   （サイト運営者の指定）。 */
 
 /* =========================================================================
    2026-12-12 記事ページ B案「読み物として整える」
