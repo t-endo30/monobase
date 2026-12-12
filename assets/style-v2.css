@@ -6814,3 +6814,11 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
 @media (max-width:380px){
   .card-bottom .card-stats.is-no-rating::after{min-width:0;content:"";}
 }
+@media (min-width:861px){
+  .card.is-b-tile:hover .card-cat-label,
+  .row-item.is-b-tile:hover .card-cat-label{color:#f0c98a;}
+  .card.is-b-tile:hover .card-date,
+  .row-item.is-b-tile:hover .card-date{color:#e8e8e8;}
+  .card.is-b-tile:hover .card-bottom,
+  .row-item.is-b-tile:hover .card-bottom{border-top-color:rgba(255,255,255,.35);}
+}
