@@ -6019,3 +6019,79 @@ body.has-mb-tray{padding-bottom:76px;}
 }
 .rating-score{flex:0 0 auto;white-space:nowrap;}
 .rating-label{flex:1 1 auto;}
+
+/* =========================================================================
+   2026-12-12 構成整理: トップのサイドバー継続 / BUDGETとALLの区別
+   デザインの方向性は変えず、構成だけ整える。
+   ========================================================================= */
+
+/* --- トップ右サイドバー ---
+   以前は「最近見た記事」だけで、履歴が無いと列ごと出ず、あっても
+   数枚で終わって NEW 以降の右側が空いていた。検索・最近見た記事・
+   比較／選び方・カテゴリー・PR を積み、最後の PR 枠を sticky にして
+   本体の下まで右側に何か見えている状態にする（1440px以上のみ）。
+   外枠は列全体ではなく各箱に持たせ、記事ページのサイドバーとそろえる。 */
+@media (min-width:1440px){
+  .home-body{align-items:stretch;}
+  .home-body > .home-side{
+    display:block;
+    border:0;background:transparent;box-shadow:none;
+    padding:0;margin-top:40px;
+    box-sizing:border-box;
+  }
+  .home-side > *{margin-bottom:20px;}
+  .home-side > *:last-child{margin-bottom:0;}
+  .home-side .side-box{width:auto;margin-left:0;margin-right:0;}
+  .home-side .side-box-pc{display:block;}
+  .home-side-recent{
+    border:1px solid var(--line-2);border-radius:10px;
+    background:rgba(255,255,255,.78);
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+    padding:15px 5px 5px;box-sizing:border-box;
+  }
+  .home-side-recent[hidden]{display:none;}
+  .home-side-recent .sec-head{gap:24px;}
+  .home-side > .home-side-promo{
+    position:sticky;top:calc(var(--header-h,64px) + 12px);
+  }
+}
+@media (min-width:1880px){
+  .home-body > .home-side{height:calc(100% - 40px);}
+}
+
+/* --- カテゴリページ BUDGET / ALL ---
+   BUDGET は「予算から探す入口」として枠で囲み、ALL の全件一覧と
+   見た目で区別する。カードは5枚を1行にそろえ、ALL の横長リストと
+   並びの形も変える。 */
+.is-budget-section .budget{
+  border:1px solid var(--line-2);border-radius:10px;
+  background:rgba(255,255,255,.78);
+  box-shadow:0 2px 10px rgba(0,0,0,.04);
+  padding:18px;
+}
+.bd-note,.all-note{
+  margin:0 0 14px;font-size:12.5px;line-height:1.7;color:var(--muted);
+}
+.all-note{text-align:center;margin-bottom:18px;}
+.budget .card-grid.is-budget-grid{gap:18px 14px;}
+@media (min-width:1081px){
+  .budget .card-grid.is-budget-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+  .budget .card-grid.is-budget-grid > .card:nth-child(n+5){display:grid;}
+  .budget .card-grid.is-budget-grid > .card:nth-child(n+6){display:none;}
+}
+@media (min-width:861px) and (max-width:1080px){
+  .budget .card-grid.is-budget-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .budget .card-grid.is-budget-grid > .card:nth-child(n+5){display:grid;}
+  .budget .card-grid.is-budget-grid > .card:nth-child(n+6){display:none;}
+}
+@media (max-width:860px){
+  .is-budget-section .budget{padding:14px;}
+  .budget .card-grid.is-budget-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;
+  }
+  .budget .card-grid.is-budget-grid > .card:nth-child(n+5){display:none;}
+}

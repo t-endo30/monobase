@@ -4493,8 +4493,11 @@ def v2_budget(items, p, min_priced=10, min_band=3):
     pool_json = html.escape(json.dumps(v2_pool_json(items, p), ensure_ascii=False),
                             quote=True)
     return ('      <div class="budget" data-budget>\n'
+            '        <p class="bd-note">価格帯を選ぶと、その帯の記事だけを'
+            'ここに表示します。下の「すべての記事」とは別に、'
+            '予算から探すための入口です。</p>\n'
             f'        <div class="bd-chips" role="tablist">{chips}</div>\n'
-            f'        <div class="card-grid is-home6" data-pool=\'{pool_json}\'>'
+            f'        <div class="card-grid is-home6 is-budget-grid" data-pool=\'{pool_json}\'>'
             + "".join(v2_card(a, p) for a in first) + '</div>\n'
             '      </div>\n')
 
@@ -4774,28 +4777,31 @@ def v2_side_recent_views():
             '      </div>\n')
 
 
-def v2_home_side():
+def v2_home_side(p="./"):
     """ホームの右サイドバー。記事の区画（.home-body-main）の外に置く
-       独立した列で、中身は「最近見た記事」（2026-09-28、ユーザー判断で
-       新着の枠の中から外へ出した）。
+       独立した列（2026-12-12、構成整理）。
 
-       描き方は記事ページのサイドバー（v2_side_recent_views）と同じで、
-       assets/main.js が localStorage の履歴から埋める。幅の広いPC
-       （1440px以上）でだけ出し、それより狭い画面では横並びの区画
-       （v2_recent_views）のほうを出す。両方をHTMLに入れておき、
-       どちらを見せるかはCSSで決める（main.js は [data-recent-views] を
-       全部埋めるので、どちらが出ていても中身は入る）。"""
-    # 見出しは本体の区画（— NEW — など）と同じ形にする。以前は白い箱に
-    # 小さな「最近見た記事」だけで、隣の見出しと形も高さもそろって
-    # いなかった（2026-09-29、ユーザー指摘）。高さは CSS の .home-side の
-    # padding-top を .v2-section と同じにしてそろえる。
-    return ('    <aside class="home-side" data-recent-views-wrap hidden '
-            'aria-label="最近見た記事">\n'
+       以前は「最近見た記事」だけで、履歴が無い人には列ごと出ず、
+       履歴があっても数枚で終わって NEW 以降の右側が空いていた。
+       検索・最近見た記事・比較／選び方・カテゴリー・PR（既存の
+       promo_slot の広告枠。広告コード自体は書き換えない）を積み、
+       最後の PR 枠を sticky にして本体の下まで何か見えている
+       状態にする。出すのは列を並べる余地のある1440px以上だけ。
+       狭い画面では横並びの区画（v2_recent_views）のほうを出す。"""
+    dummy = {"category": "", "slug": ""}
+    return ('    <aside class="home-side" aria-label="サイドバー">\n'
+            + v2_side_search(p)
+            + '      <div class="home-side-recent" data-recent-views-wrap hidden>\n'
             + v2_sec_head("RECENT", "最近見た記事", "is-side")
-            + '      <div class="card-grid" data-recent-views '
-            'data-recent-limit="4"></div>\n'
-            '    </aside>\n')
-
+            + '        <div class="card-grid" data-recent-views '
+              'data-recent-limit="4"></div>\n'
+            + '      </div>\n'
+            + v2_side_features(p, dummy)
+            + v2_side_cats(p, dummy)
+            + promo_slot("article_end",
+                         cls="side-box side-box-pc side-promo home-side-promo",
+                         count=3)
+            + '    </aside>\n')
 
 def v2_article_sidebar(p, a):
     """記事のサイドバー全体。「条件で探す」＋同カテゴリーの人気記事・
@@ -5009,7 +5015,7 @@ def build_index():
              '    <div class="home-body-main">\n'
              + main_html
              + '    </div>\n'
-             + v2_home_side()
+             + v2_home_side(p)
              + '  </div>\n')
 
     # 最近見た記事は、スマホではホーム本体の最後＝CATEGORYの下に置く。
@@ -5165,17 +5171,22 @@ def build_category(c):
     budget = v2_budget(items, p, min_priced=BUDGET_MIN_PRICED_SCOPED,
                        min_band=BUDGET_MIN_BAND_SCOPED)
     if budget:
-        body += v2_section(v2_sec_head("BUDGET", "予算で探す") + budget)
+        body += v2_section(v2_sec_head("BUDGET", "予算で探す") + budget,
+                           cls="is-budget-section")
     # 一覧の末尾に広告を置く。新着・ランキングには入れていたが、
     # カテゴリーは入れ忘れていた（41ページあり、取りこぼしが大きい）。
     # 上に「予算で探す」があるときは、ここに見出しを立てる。見出しが無いと
     # 予算の3枚とこの一覧が同じ形のタイルで続き、区画の境目が「一覧の途中の
     # 謎の隙間」に見えていた（2026-09-30、ユーザー指摘）。
     all_head = v2_sec_head("ALL", "すべての記事") if budget else ""
-    body += v2_section(all_head + v2_list_tools(items) + v2_rows(items, p, detail=True,
-                                          feature_list=c["key"] == "feature")
+    all_note = ('<p class="all-note">このカテゴリーの記事をすべて'
+                '並べています。並び替え・絞り込みもこちらでできます。</p>\n'
+                if budget else "")
+    body += v2_section(all_head + all_note + v2_list_tools(items)
+                       + v2_rows(items, p, detail=True,
+                                 feature_list=c["key"] == "feature")
                        + promo_row_slot(),
-                       style=LIST_PAD)
+                       style=LIST_PAD, cls="is-all-section")
     return page(f'{c["label"]}の記事一覧 - {NAME}',
                 c["lead"][:110], c["key"], p,
                 f'{BASE_URL}/category-{c["key"]}.html', body,
@@ -5221,11 +5232,16 @@ def build_subcategory(c, sc):
     budget = v2_budget(items, p, min_priced=BUDGET_MIN_PRICED_SCOPED,
                        min_band=BUDGET_MIN_BAND_SCOPED)
     if budget:
-        body += v2_section(v2_sec_head("BUDGET", "予算で探す") + budget)
+        body += v2_section(v2_sec_head("BUDGET", "予算で探す") + budget,
+                           cls="is-budget-section")
     all_head = v2_sec_head("ALL", "すべての記事") if budget else ""   # build_category と同じ
-    body += v2_section(all_head + v2_list_tools(items) + v2_rows(items, p,
-                                          feature_list=c["key"] == "feature"),
-                       style="padding:40px 0 80px")
+    all_note = ('<p class="all-note">この区分の記事をすべて'
+                '並べています。並び替え・絞り込みもこちらでできます。</p>\n'
+                if budget else "")
+    body += v2_section(all_head + all_note + v2_list_tools(items)
+                       + v2_rows(items, p,
+                                 feature_list=c["key"] == "feature"),
+                       style="padding:40px 0 80px", cls="is-all-section")
     return page(f'{sc["label"]}の記事一覧 - {NAME}',
                 f'{NAME}の{sc["label"]}に関する記事一覧です。利用者の声と仕様をもとに整理しています。',
                 c["key"], p,
