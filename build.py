@@ -1187,7 +1187,7 @@ def head(title, desc, current, p, canonical, extra="", body_class="", image="",
 {ogimg}<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{FONT_LINKS}<link rel="stylesheet" href="{p}assets/style-v2.css?v={ASSET_V}">
+{FONT_LINKS}<link rel="stylesheet" href="{p}assets/style-v2.min.css?v={ASSET_V}">
 {extra}{ga}{ads_head()}</head>
 <body data-cat="{current}"{bodycls} data-rank='{rank_data}'>
 '''
@@ -1689,7 +1689,7 @@ def footer(p, sticky_url=None):
 
 {sticky}<button class="to-top" id="toTop" aria-label="ページ上部へ戻る">▲</button>
 
-<script src="{p}assets/main.js?v={ASSET_V}" defer></script>
+<script src="{p}assets/main.min.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 '''
@@ -5307,7 +5307,7 @@ def build_search():
     body += v2_section(inner, style="padding:36px 0 80px")
     return page(f"サイト内検索 - {NAME}", f"{NAME}のサイト内検索。キーワードとタグで記事を絞り込めます。",
                 "search", p, BASE_URL + "/search.html", body,
-                extra_js=f'<script src="./assets/search.js?v={ASSET_V}"></script>\n',
+                extra_js=f'<script src="./assets/search.min.js?v={ASSET_V}"></script>\n',
                 body_class="is-listing", noindex=True,
                 crumbs=[("ホーム", f"{p}index.html"), ("サイト内検索", None)])
 
@@ -5429,6 +5429,10 @@ def static_pages():
 
       <h2>このサイトの目的</h2>
       <p>買ってから「思っていたものと違った」と気づく状況を減らすことを目的にしています。そのために、良い点だけでなく、合わない使い方・合わない環境まで同じ分量で書きます。すべての人に勧められる商品はないという前提に立ち、「誰に向くか」と「誰には向かないか」を並べて示します。</p>
+
+      <h2>商品の選び方</h2>
+      <p>記事にする商品は、運営者が実際に購入した履歴のある商品を優先して選んでいます。ただし、購入履歴のある商品だけを扱っているわけではなく、購入履歴のない商品も取り上げます。購入履歴の有無にかかわらず、仕様はメーカー公式情報で確認し、利用者の声と当サイトの見解を分けて書きます。</p>
+      <p>良い評価だけでなく不満点も調べ、向いている人と向いていない人の両方を明記します。確認できていない数値や割合は載せず、広告収益や紹介料の有無・料率によって評価内容や掲載可否を変えることはありません。</p>
 
       <h2>商品情報の調べ方</h2>
       <p>記事に書く仕様は、メーカーが公表している情報を一次情報として扱い、可能な範囲で複数の情報を照合します。参照する順序は次のとおりです。</p>
@@ -5975,7 +5979,68 @@ def validate_ld(paths):
                         "offers / review / aggregateRating がありません")
     return ng
 
+
+def _strip_block_comments(text):
+    """文字列リテラルの外にある /* */ コメントだけを取り除く。"""
+    out, i, n, quote = [], 0, len(text), ""
+    while i < n:
+        c = text[i]
+        if quote:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1]); i += 2; continue
+            if c == quote:
+                quote = ""
+            i += 1; continue
+        if c in ("'", '"'):
+            quote = c; out.append(c); i += 1; continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+            continue
+        out.append(c); i += 1
+    return "".join(out)
+
+
+def minify_css(text):
+    """見た目を変えない範囲でCSSを圧縮する（2026-12-12 軽量化）。
+    文字列の中身、calc() 内の +/- 前後の空白、子孫セレクタの
+    空白（例 .card > :not(...)）は壊さない。"""
+    import re as _re
+    text = _strip_block_comments(text)
+    parts = _re.split(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')', text)
+    for k in range(0, len(parts), 2):
+        t = _re.sub(r"\s+", " ", parts[k])
+        t = _re.sub(r"\s*([{};,>])\s*", r"\1", t)
+        t = _re.sub(r":\s+", ":", t)
+        t = t.replace(";}", "}")
+        parts[k] = t
+    return "".join(parts).strip()
+
+
+def minify_js(text):
+    """コメントと行頭・行末の空白だけを取り除く保守的な圧縮。
+    行の結合や識別子の短縮はしない（2026-12-12 軽量化）。"""
+    text = _strip_block_comments(text)
+    lines = [ln.strip() for ln in text.split("\n")]
+    return "\n".join(ln for ln in lines if ln) + "\n"
+
+
+def write_minified_assets():
+    """assets の原本から圧縮版 (.min) を生成する。原本は編集用に残す。"""
+    for src, dst, fn in (("assets/style-v2.css", "assets/style-v2.min.css", minify_css),
+                         ("assets/main.js", "assets/main.min.js", minify_js),
+                         ("assets/search.js", "assets/search.min.js", minify_js)):
+        try:
+            raw = io.open(src, encoding="utf-8").read()
+        except FileNotFoundError:
+            continue
+        io.open(dst, "w", encoding="utf-8").write(fn(raw))
+
+
 def main():
+    write_minified_assets()
     written = []
 
     # アイキャッチ自動生成（実写真が無い記事のぶんだけ作る）
