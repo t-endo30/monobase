@@ -1191,8 +1191,14 @@ def head(title, desc, current, p, canonical, extra="", body_class="", image="",
     # 検索結果のページは検索エンジンに載せない。中身が毎回変わるうえ、
     # 「検索結果の検索結果」はGoogleが載せない方針のため、
     # クロールの予算を記事のほうへ回す。
+    # AI検索・Discover等が本文と大きな画像を使えるよう、索引対象では
+    # スニペット／画像プレビューを制限しないことを明示する。
+    # nosnippet / noarchive / 小さい max-snippet は付けない。
     norobots = ('<meta name="robots" content="noindex,follow">\n'
-                if noindex else "")
+                if noindex else
+                '<meta name="robots" content="index,follow,'
+                'max-snippet:-1,max-image-preview:large,'
+                'max-video-preview:-1">\n')
     oi = og_image(image) or f"{BASE_URL}/assets/img/og-default.jpg"
     ogimg = ""
     if oi:
@@ -3707,6 +3713,33 @@ def related_map():
     return _REL_CACHE
 
 
+def _ld_text(value):
+    """構造化データ用に、画面表示と同じ文章をプレーンテキスト化する。"""
+    if isinstance(value, list):
+        value = " ".join(_ld_text(v) for v in value)
+    elif isinstance(value, dict):
+        value = " ".join(_ld_text(value.get(k)) for k in ("title", "text")
+                         if value.get(k))
+    text = re.sub(r"<[^>]+>", "", str(value or ""))
+    text = text.replace("==", "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _ld_notes(items):
+    """画面に出ている良い点／気になる点を ItemList にする。"""
+    notes = []
+    for item in items or []:
+        text = _ld_text(item)
+        if text and text not in notes:
+            notes.append(text)
+    if not notes:
+        return None
+    return {"@type": "ItemList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": text}
+                for i, text in enumerate(notes, start=1)]}
+
+
 def render_article(a):
     _cta_mid_used[0] = False
     _buy_confirm_count[0] = 0
@@ -3997,6 +4030,7 @@ def render_article(a):
             </table>
           </div>
 ''')
+        add('          <p class="spec-note">仕様の確認日：' + e(confirm_date_label(a)) + '。数値は単位を含めて掲載しています。購入前に、設置寸法・対応条件・付属品・消耗品が自分の環境に合うか確認してください。</p>\n')
         if len(spec_headers) > 2 and shop_links(a):
             _href = e(shop_links(a)[0][2])
             add(f'''          <p class="spec-buy-row"><span class="spec-buy-label">この商品の価格確認</span><a class="pd-buy" href="{_href}" target="_blank" rel="nofollow sponsored noopener">価格を確認 <span aria-hidden="true">›</span></a><span class="spec-buy-note">PR｜{e(confirm_date_label(a))}確認時点。購入時点の価格・在庫は販売ページでご確認ください。</span></p>
@@ -4189,7 +4223,10 @@ def render_article(a):
       "@context": "https://schema.org", "@type": "Article",
       "headline": a["title"][:110],       # Googleは110字までしか読まない
       "description": a.get("description", ""),
-      "datePublished": a["date"], "dateModified": a.get("updated") or a["date"],
+      "datePublished": a["date"],
+      "dateModified": max(str(a.get("updated") or ""), str(a["date"])),
+      "isAccessibleForFree": True,
+      "articleSection": CAT_LABEL.get(cat, ""),
       "author": {"@type": "Person", "name": SITE["author"],
                  "url": f"{BASE_URL}/about"},
       "publisher": publisher_ld(),
@@ -4225,19 +4262,47 @@ def render_article(a):
         # aggregateRating のどれも無い Product」として弾く。そこで入れ子を
         # 逆にして、Product の中に review を持たせる形で出す。中身（自分たちで
         # 採点した1件ぶんの評価）は変わらない。
+        review_body = _ld_text([a.get("verdict_title", "")] +
+                               [x for x in (a.get("summary") or [])])
+        review_node = {
+            "@type": "Review",
+            "reviewRating": {"@type": "Rating", "ratingValue": score,
+                             "bestRating": "5", "worstRating": "1"},
+            "author": {"@type": "Person", "name": SITE["author"],
+                       "url": f"{BASE_URL}/about"},
+            "publisher": publisher_ld(),
+            "datePublished": a["date"],
+            "dateModified": max(str(a.get("updated") or ""), str(a["date"])),
+            "url": public_url(url),
+        }
+        if review_body:
+            review_node["reviewBody"] = review_body
+        # 良い点／気になる点は画面の GOOD/BAD・メリット/デメリットと
+        # 同じ pros / cons だけを使う。本文に無い評価は足さない。
+        positive = _ld_notes(a.get("pros"))
+        negative = _ld_notes(a.get("cons"))
+        if positive:
+            review_node["positiveNotes"] = positive
+        if negative:
+            review_node["negativeNotes"] = negative
         review_ld = {
             "@context": "https://schema.org", "@type": "Product",
-            "name": product_name,
-            "review": {
-                "@type": "Review",
-                "reviewRating": {"@type": "Rating", "ratingValue": score,
-                                 "bestRating": "5", "worstRating": "1"},
-                "author": {"@type": "Person", "name": SITE["author"]},
-                "publisher": publisher_ld(),
-                "datePublished": a["date"],
-                "url": public_url(url),
-            },
+            "name": _ld_text(product_name),
+            "review": review_node,
         }
+        # ブランド・型番・識別子は、記事データに確認済み値がある時だけ出す。
+        # タイトルから推測して brand / model を作らない。
+        if a.get("brand"):
+            review_ld["brand"] = {"@type": "Brand",
+                                  "name": _ld_text(a["brand"])}
+        if a.get("model"):
+            review_ld["model"] = _ld_text(a["model"])
+            review_ld["mpn"] = _ld_text(a["model"])
+        jan = re.sub(r"\D", "", str(a.get("jan") or ""))
+        if len(jan) == 13:
+            review_ld["gtin13"] = jan
+        if a.get("asin"):
+            review_ld["sku"] = str(a["asin"]).strip()
         if oi:
             review_ld["image"] = oi
 
@@ -4257,15 +4322,21 @@ def render_article(a):
     # FAQ の構造化データ。検索結果に質問と回答が出ることがある。
     faq_items = [q for q in (a.get("faq") or []) if q.get("q") and q.get("a")]
     if faq_items:
-        def _txt(v):
-            v = " ".join(v) if isinstance(v, list) else str(v)
-            return re.sub(r"<[^>]+>", "", v).strip()
+        seen_q = set()
+        faq_entities = []
+        for q in faq_items:
+            question = _ld_text(q["q"])
+            answer = _ld_text(q["a"])
+            if not question or not answer or question in seen_q:
+                continue
+            seen_q.add(question)
+            faq_entities.append({
+                "@type": "Question", "name": question,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            })
         faq_ld = {
             "@context": "https://schema.org", "@type": "FAQPage",
-            "mainEntity": [{
-                "@type": "Question", "name": _txt(q["q"]),
-                "acceptedAnswer": {"@type": "Answer", "text": _txt(q["a"])},
-            } for q in faq_items],
+            "mainEntity": faq_entities,
         }
         extra_js += ('<script type="application/ld+json">'
                      + json.dumps(faq_ld, ensure_ascii=False) + '</script>\n')
@@ -6314,15 +6385,36 @@ def validate_ld(paths):
                 ng.append(f"{path}: JSON-LD が壊れています（{ex}）")
                 continue
             for node in _ld_nodes(data):
+                # 楽天・Yahoo!等の口コミ評価を当サイト自身の集計評価として
+                # 出さない。独自評価は Review 1件としてだけ出す。
+                if "aggregateRating" in node:
+                    ng.append(f"{path}: aggregateRating は使わないでください")
+                # 古い価格・在庫を構造化データに残さないため offers は出さない。
+                if "offers" in node:
+                    ng.append(f"{path}: offers（価格・在庫）は構造化データに入れないでください")
                 t = node.get("@type")
                 types = t if isinstance(t, list) else [t]
+                if "Article" in types:
+                    if str(node.get("dateModified") or "") < str(node.get("datePublished") or ""):
+                        ng.append(f"{path}: Article の dateModified が datePublished より前です")
+                if "FAQPage" in types:
+                    questions = [x.get("name") for x in node.get("mainEntity") or []
+                                 if isinstance(x, dict)]
+                    if len(questions) != len(set(questions)):
+                        ng.append(f"{path}: FAQPage の質問が重複しています")
                 if "Product" not in types:
                     continue
-                if not any(node.get(k) for k in
-                           ("offers", "review", "aggregateRating")):
+                if not node.get("review"):
                     ng.append(
                         f"{path}: Product「{node.get('name', '(名前なし)')}」に "
-                        "offers / review / aggregateRating がありません")
+                        "review がありません")
+        # スニペット制限が意図せず入っていないかも読み直す。
+        for bad in ("nosnippet", "noarchive"):
+            if bad in html:
+                ng.append(f"{path}: {bad} が入っています")
+        for value in re.findall(r"max-snippet:(-?\d+)", html):
+            if int(value) != -1:
+                ng.append(f"{path}: max-snippet:{value} でスニペットが制限されています")
     return ng
 
 
