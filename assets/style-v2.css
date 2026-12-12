@@ -7573,3 +7573,32 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   .v2-section + .v2-section{padding-top:0;}
   .v2-footer{padding-top:32px;}
 }
+
+/* =========================================================================
+   2026-12-13 一覧ページ見出しまわりの余白を詰める
+   特集・まとめ一覧で、見出しの上・説明文と件数の間・絞り込みボタンの
+   下から並び替えパネルまでの余白が大きい（ユーザー指摘）。内訳は
+   .page-head の上下余白、lead/count/sub-nav の上余白に加え、一覧区画の
+   インライン指定 padding:40px 0 28px（LIST_PAD）が積み重なっていた。
+   カテゴリ・サブカテゴリ・新着など同じ一覧ページにも同じ指定が効く。
+   ========================================================================= */
+.crumb-bar .crumbs{padding:8px 0;}
+.page-head{padding:18px 0 14px;}
+.page-head .lead{margin-top:8px;line-height:1.75;}
+.page-head .count{margin-top:6px;}
+.sub-nav{margin-top:14px;}
+body.is-listing .v2-section{padding-top:16px !important;padding-bottom:24px !important;}
+body.is-listing .v2-section + .v2-section{padding-top:6px !important;}
+.all-note{margin-bottom:12px;}
+.list-tools{margin-bottom:12px;}
+@media (max-width:860px){
+  .crumb-bar .crumbs{padding:7px 0;}
+  .page-head{padding:12px 0 10px;}
+  .page-head .lead{margin-top:6px;line-height:1.7;}
+  .page-head .count{margin-top:4px;}
+  .sub-nav{margin-top:10px;gap:6px;}
+  body.is-listing .v2-section{padding-top:10px !important;padding-bottom:16px !important;}
+  body.is-listing .v2-section + .v2-section{padding-top:4px !important;}
+  .all-note{margin-bottom:10px;}
+  .list-tools{margin-bottom:10px;}
+}
