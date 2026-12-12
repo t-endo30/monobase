@@ -6009,3 +6009,13 @@ body.has-mb-tray{padding-bottom:76px;}
     行の上下余白を詰めて帯らしく見えないようにする。 */
 .prod-stats li{padding:7px 10px;}
 .prod-card .prod-name{overflow-wrap:anywhere;}
+
+/* 評価行の続き: 数字と説明文は同じ包み（.rating-score-wrap）に入っており、
+   包み自体に nowrap が掛かっていたため説明文が折り返せなかった。
+   包みは行いっぱいに広げて折り返しを許可し、数字だけ割らない。 */
+.rating-score-wrap{
+  flex:1 1 100%;min-width:0;
+  white-space:normal;align-items:baseline;
+}
+.rating-score{flex:0 0 auto;white-space:nowrap;}
+.rating-label{flex:1 1 auto;}
