@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media='all';this.onload=null">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&text=%E3%82%B9%E3%83%8E%E3%83%99%E3%83%A2%E3%83%BC&display=swap" media="print" onload="this.media='all';this.onload=null">
-<link rel="stylesheet" href="../assets/style-v2.min.css?v=76847bfa">
+<link rel="stylesheet" href="../assets/style-v2.min.css?v=3f6d8fdb">
 <script>
   (function () {
     var off = location.hostname !== 'monobase.site';
@@ -145,7 +145,7 @@
             <span class="rating-score-wrap"><span class="rating-score">4.1</span>
             <span class="rating-label">/ 5.0（最大10Gbps、PCIe 3.0 x4、2種類のブラケット、CAT6Aケーブル付属を評価し、対応OSの範囲と10Gbps通信時の発熱を減点しました。）</span></span>
           </div>
-          <div class="summary-body">
+          <div class="summary-body is-conclusion">
             <div class="summary-3lines">3行でわかる結論</div>
             <ul class="summary-list">
               <li><b class="li-t">10Gbps対応機器の速度を受け止めるLANカード</b><span class="li-b">最大10Gbpsの有線通信に対応します。10Gbps対応ルーター、スイッチ、NASなどを使う環境で、PC側の有線LANを拡張できます。</span></li>
@@ -153,11 +153,11 @@
               <li><b class="li-t">標準・ロープロファイルの両方に対応</b><span class="li-b">標準ブラケットとロープロファイルブラケットが付属します。ケースに合わせて取り付け方を選べますが、10Gbps通信時に高温になる場合がある点は確認事項です。</span></li>
             </ul>
           </div>
-          <div class="summary-body">
+          <div class="summary-body is-fit">
             <div class="summary-3lines">向いている人／向いていない人</div>
             <ul class="summary-list">
-              <li><strong>向いている人：</strong>10Gbps対応NASへ大容量データを送る人、デスクトップPCの有線LANを増強したい人、標準ケースと薄型ケースの両方を検討している人</li>
-              <li><strong>向いていない人：</strong>ノートPCやタブレットへ外付けで追加したい人、PCIe 3.0 x4の空きスロットがないPC、MacやWindows以外のOSで使う予定の人</li>
+              <li class="summary-fit-item is-good"><strong>向いている人</strong>10Gbps対応NASへ大容量データを送る人、デスクトップPCの有線LANを増強したい人、標準ケースと薄型ケースの両方を検討している人</li>
+              <li class="summary-fit-item is-not"><strong>向いていない人</strong>ノートPCやタブレットへ外付けで追加したい人、PCIe 3.0 x4の空きスロットがないPC、MacやWindows以外のOSで使う予定の人</li>
             </ul>
           </div>
           <div class="summary-gb">
@@ -202,8 +202,8 @@
           </ol>
         </nav>
         <div class="article-body">
-          <p><a class="plink" href="https://hb.afl.rakuten.co.jp/hgc/56d346a9.eb62e37a.56d346aa.44554a44/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdoriem%2Fb08gfgg888%2F&amp;m=https%3A%2F%2Fitem.rakuten.co.jp%2Fdoriem%2Fb08gfgg888%2F" target="_blank" rel="nofollow sponsored noopener">TP-Link TX401</a>は、10Gbps対応の有線ネットワーク環境をPCIeスロットから追加したい人向けのLANカードです。最大10Gbps、PCIe 3.0 x4、RJ45ポートを備え、付属の1.5m CAT6Aケーブルも使えます。</p>
-          <p>評価の軸は、10Gbps通信に必要な接続方式と取り付け条件が合うかです。高速なNASや10Gbps対応ネットワーク機器を使う人には検討しやすい一方、対応するPCIeスロットやWindows環境を用意できない場合は用途が限られます。</p>
+          <p class="article-lead"><a class="plink" href="https://hb.afl.rakuten.co.jp/hgc/56d346a9.eb62e37a.56d346aa.44554a44/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdoriem%2Fb08gfgg888%2F&amp;m=https%3A%2F%2Fitem.rakuten.co.jp%2Fdoriem%2Fb08gfgg888%2F" target="_blank" rel="nofollow sponsored noopener">TP-Link TX401</a>は、10Gbps対応の有線ネットワーク環境をPCIeスロットから追加したい人向けのLANカードです。最大10Gbps、PCIe 3.0 x4、RJ45ポートを備え、付属の1.5m CAT6Aケーブルも使えます。</p>
+          <p class="article-lead">評価の軸は、10Gbps通信に必要な接続方式と取り付け条件が合うかです。高速なNASや10Gbps対応ネットワーク機器を使う人には検討しやすい一方、対応するPCIeスロットやWindows環境を用意できない場合は用途が限られます。</p>
           <h2 id="sec-goodfor">こんな人におすすめ</h2>
           <div class="goodfor-box">
             <div class="goodfor-head"><svg class="hd-icon" aria-hidden="true" focusable="false"><use href="#i-good"></use></svg> この使い方なら、買って後悔しにくい</div>
@@ -386,12 +386,13 @@
             <p>販売ページの表示は更新されるため、記事では仕様と利用条件を中心に整理しています。</p>
           </div>
           <h2 id="sec-voice">利用者の声（良い声）</h2>
-          <p>確認できた利用者の声では、10Gbps環境での速度、ドライバー、PCIeスロットの組み合わせが確認点として扱われています。詳細な投稿内容や評価点は確認できていないため、傾向を広げず、確認できた範囲だけを紹介します。</p>
-          <h3>速度とPC環境に関するレビュー</h3>
+          <p class="voices-intro">確認できた利用者の声では、10Gbps環境での速度、ドライバー、PCIeスロットの組み合わせが確認点として扱われています。詳細な投稿内容や評価点は確認できていないため、傾向を広げず、確認できた範囲だけを紹介します。</p>
+          <h3 class="voice-heading">速度とPC環境に関するレビュー</h3>
           <div class="voice">
-            <span class="voice-name">TP-Link TX401の個別レビュー</span>
-            個別レビューでは、10Gbps環境での速度だけでなく、ドライバーやPCIeスロットとの組み合わせを購入後に確認する必要があると報告されています。
+            <div class="voice-text">個別レビューでは、10Gbps環境での速度だけでなく、ドライバーやPCIeスロットとの組み合わせを購入後に確認する必要があると報告されています。</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>TP-Link TX401の個別レビュー</span></div>
           </div>
+          <p class="voices-source-note">出典は各引用の下に明記しています。メーカー公表の仕様とは分けて掲載しています。</p>
           <p>確認できた利用者の声は、10Gbps環境での速度、ドライバー、PCIeスロットの組み合わせを購入後の確認点として挙げています。さらに詳細な投稿内容や評価点は確認できていないため、公式に案内された事実と購入前の確認項目を中心に判断してください。</p>
           <aside class="promo-mid" aria-label="広告"><span class="promo-mid-label">PR</span><a href="//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3780530&pid=892700826" rel="nofollow"><img src="//ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=3780530&pid=892700826" border="0"></a></aside>
           <div class="personal-note">
@@ -709,7 +710,7 @@
 
 <button class="to-top" id="toTop" aria-label="ページ上部へ戻る">▲</button>
 
-<script src="../assets/main.min.js?v=76847bfa" defer></script>
+<script src="../assets/main.min.js?v=3f6d8fdb" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "TP-Link TX401｜10Gbps LANカードのPCIe接続条件と発熱確認", "description": "TP-Link TX401の最大10Gbps、PCIe 3.0 x4、対応ケース、Windows条件、発熱時の注意を公式仕様から整理します。", "datePublished": "2026-09-23", "dateModified": "2026-10-09", "author": {"@type": "Person", "name": "モノベース運営事務局", "url": "https://monobase.site/about"}, "publisher": {"@type": "Organization", "name": "モノベース", "url": "https://monobase.site", "logo": {"@type": "ImageObject", "url": "https://monobase.site/assets/img/apple-touch-icon.png", "width": 180, "height": 180}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://monobase.site/articles/tp-link-10gbps-lan-pci-e-tx401"}, "inLanguage": "ja", "keywords": "TP-Link、TX401、10Gbps、LANカード、PCIe、有線LAN、ネットワーク"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://monobase.site/"}, {"@type": "ListItem", "position": 2, "name": "パソコン", "item": "https://monobase.site/category-pc"}, {"@type": "ListItem", "position": 3, "name": "TP-Link TX401 10Gbps LANカードの仕様と購入前確認", "item": "https://monobase.site/articles/tp-link-10gbps-lan-pci-e-tx401"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "TP-Link TX401", "review": {"@type": "Review", "reviewRating": {"@type": "Rating", "ratingValue": 4.1, "bestRating": "5", "worstRating": "1"}, "author": {"@type": "Person", "name": "モノベース運営事務局"}, "publisher": {"@type": "Organization", "name": "モノベース", "url": "https://monobase.site", "logo": {"@type": "ImageObject", "url": "https://monobase.site/assets/img/apple-touch-icon.png", "width": 180, "height": 180}}, "datePublished": "2026-09-23", "url": "https://monobase.site/articles/tp-link-10gbps-lan-pci-e-tx401"}}</script>

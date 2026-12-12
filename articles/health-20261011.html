@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media='all';this.onload=null">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&text=%E3%82%B9%E3%83%8E%E3%83%99%E3%83%A2%E3%83%BC&display=swap" media="print" onload="this.media='all';this.onload=null">
-<link rel="stylesheet" href="../assets/style-v2.min.css?v=76847bfa">
+<link rel="stylesheet" href="../assets/style-v2.min.css?v=3f6d8fdb">
 <script>
   (function () {
     var off = location.hostname !== 'monobase.site';
@@ -146,7 +146,7 @@
             <span class="rating-score-wrap"><span class="rating-score">4.1</span>
             <span class="rating-label">/ 5.0（当サイト独自評価。1食あたりのたんぱく質量、アミノ酸スコア、タンパク含量、飲み方の明確さを評価し、価格・平均評価・味の感じ方を確認できない点と、乳成分・大豆を含む点を減点しました。）</span></span>
           </div>
-          <div class="summary-body">
+          <div class="summary-body is-conclusion">
             <div class="summary-3lines">3行でわかる結論</div>
             <ul class="summary-list">
               <li><b class="li-t">1食でたんぱく質19.5gを補える</b><span class="li-b">メーカー公式では、1食28gあたりエネルギー108kcal、たんぱく質19.5gです。食事だけで補う量を調整したい人に、摂取量の基準を作りやすい仕様です。</span></li>
@@ -154,11 +154,11 @@
               <li><b class="li-t">原材料と栄養成分を確認して選ぶ商品</b><span class="li-b">乳成分・大豆を含むことが公式に示されています。<mark class="hl">購入前にアレルギー表示と飲み方を確認することが重要</mark>です。</span></li>
             </ul>
           </div>
-          <div class="summary-body">
+          <div class="summary-body is-fit">
             <div class="summary-3lines">向いている人／向いていない人</div>
             <ul class="summary-list">
-              <li><strong>向いている人：</strong>1食のたんぱく質量を決めて補いたい人、水か牛乳で作る飲み方を選びたい人、ココア系の風味を選択肢にしたい人</li>
-              <li><strong>向いていない人：</strong>乳成分や大豆を避けたい人、たんぱく質量だけを最優先する人、甘さの強さを避けたい人</li>
+              <li class="summary-fit-item is-good"><strong>向いている人</strong>1食のたんぱく質量を決めて補いたい人、水か牛乳で作る飲み方を選びたい人、ココア系の風味を選択肢にしたい人</li>
+              <li class="summary-fit-item is-not"><strong>向いていない人</strong>乳成分や大豆を避けたい人、たんぱく質量だけを最優先する人、甘さの強さを避けたい人</li>
             </ul>
           </div>
           <div class="summary-gb">
@@ -205,8 +205,8 @@
           </ol>
         </nav>
         <div class="article-body">
-          <p><a class="plink" href="https://www.amazon.co.jp/dp/B079Y6SGJ4?tag=monobase30-22" target="_blank" rel="nofollow sponsored noopener">明治 ザバス ホエイプロテイン100 リッチショコラ味</a>は、1食28gでたんぱく質19.5gを補えるホエイプロテインです。明治公式では、アミノ酸スコア100、タンパク含量71%（製品無水物当たり）が示されています。</p>
-          <p>購入前に見るポイントは、味の好みだけでなく、乳成分・大豆を含む原材料、1食あたりの摂取量、溶かす飲み物の量です。価格と<a class="past-link" href="../articles/pc-20260914" title="トレンドマイクロ ウイルスバスター クラウド VB_03-005 利用者の声">利用者の声</a>の件数・平均評価は確認できないため、販売ページで最新情報を確認する位置づけにします。</p>
+          <p class="article-lead"><a class="plink" href="https://www.amazon.co.jp/dp/B079Y6SGJ4?tag=monobase30-22" target="_blank" rel="nofollow sponsored noopener">明治 ザバス ホエイプロテイン100 リッチショコラ味</a>は、1食28gでたんぱく質19.5gを補えるホエイプロテインです。明治公式では、アミノ酸スコア100、タンパク含量71%（製品無水物当たり）が示されています。</p>
+          <p class="article-lead">購入前に見るポイントは、味の好みだけでなく、乳成分・大豆を含む原材料、1食あたりの摂取量、溶かす飲み物の量です。価格と<a class="past-link" href="../articles/pc-20260914" title="トレンドマイクロ ウイルスバスター クラウド VB_03-005 利用者の声">利用者の声</a>の件数・平均評価は確認できないため、販売ページで最新情報を確認する位置づけにします。</p>
           <h2 id="sec-goodfor">こんな人におすすめ</h2>
           <div class="goodfor-box">
             <div class="goodfor-head"><svg class="hd-icon" aria-hidden="true" focusable="false"><use href="#i-good"></use></svg> この使い方なら、買って後悔しにくい</div>
@@ -411,23 +411,24 @@
             <p>公式仕様が具体的な一方、価格と平均評価は今回の材料に含まれません。味や溶けやすさは利用者の声として分けて判断します。</p>
           </div>
           <h2 id="sec-voice">利用者の声（良い声と気になる声）</h2>
-          <p>価格.comの利用者投稿から確認できた傾向です。個々の感じ方には差があるため、公式仕様とは分けて読みます。</p>
-          <p><strong>良い声</strong></p>
-          <h3>味・溶けやすさ</h3>
+          <p class="voices-intro">価格.comの利用者投稿から確認できた傾向です。個々の感じ方には差があるため、公式仕様とは分けて読みます。</p>
+          <p class="voice-group-label is-good">良い声</p>
+          <h3 class="voice-heading">味・溶けやすさ</h3>
           <div class="voice">
-            <span class="voice-name">価格.comの利用者投稿</span>
-            味や溶けやすさを肯定する声が確認されています。
+            <div class="voice-text">味や溶けやすさを肯定する声が確認されています。</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>価格.comの利用者投稿</span></div>
           </div>
-          <p><strong>気になる声と、その対策</strong></p>
-          <h3>甘さの感じ方</h3>
+          <p class="voice-group-label is-negative">気になる声と、その対策</p>
+          <h3 class="voice-heading">甘さの感じ方</h3>
           <div class="voice is-negative">
-            <span class="voice-name">価格.comの利用者投稿</span>
-            甘さが強いと感じる声も確認されています。水や牛乳など、溶かす飲み物によって印象が変わるという投稿もあります。
+            <div class="voice-text">甘さが強いと感じる声も確認されています。水や牛乳など、溶かす飲み物によって印象が変わるという投稿もあります。</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>価格.comの利用者投稿</span></div>
           </div>
           <div class="fix-box">
             <span class="fix-title"><svg class="hd-icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> 購入前の確認</span>
             甘さの傾向や自分が使う飲み物での印象を、最新の利用者の声で確認してください.
           </div>
+          <p class="voices-source-note">出典は各引用の下に明記しています。メーカー公表の仕様とは分けて掲載しています。</p>
           <p>味や溶けやすさは利用者の声で評価が分かれるため、1食量や原材料など公式に確認できる仕様と分けて判断してください。</p>
           <aside class="promo-mid" aria-label="広告"><span class="promo-mid-label">PR</span><a href="//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3780530&pid=892700826" rel="nofollow"><img src="//ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=3780530&pid=892700826" border="0"></a></aside>
           <div class="personal-note">
@@ -822,7 +823,7 @@
 
 <button class="to-top" id="toTop" aria-label="ページ上部へ戻る">▲</button>
 
-<script src="../assets/main.min.js?v=76847bfa" defer></script>
+<script src="../assets/main.min.js?v=3f6d8fdb" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "明治 ザバス ホエイプロテイン100 リッチショコラ味｜栄養成分・飲み方・選び方", "description": "明治ザバス ホエイプロテイン100 リッチショコラ味980gを、公式の栄養成分・飲み方・原材料表示と利用者の声から分析。1食19.5gのたんぱく質と購入前の確認点を整理します。", "datePublished": "2026-10-11", "dateModified": "2026-10-11", "author": {"@type": "Person", "name": "モノベース運営事務局", "url": "https://monobase.site/about"}, "publisher": {"@type": "Organization", "name": "モノベース", "url": "https://monobase.site", "logo": {"@type": "ImageObject", "url": "https://monobase.site/assets/img/apple-touch-icon.png", "width": 180, "height": 180}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://monobase.site/articles/health-20261011"}, "inLanguage": "ja", "keywords": "明治、ザバス、ホエイプロテイン、リッチショコラ味、たんぱく質、サプリメント"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://monobase.site/"}, {"@type": "ListItem", "position": 2, "name": "ヘルスケア", "item": "https://monobase.site/category-health"}, {"@type": "ListItem", "position": 3, "name": "明治ザバス ホエイプロテイン100 リッチショコラ味", "item": "https://monobase.site/articles/health-20261011"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "明治 ザバス ホエイプロテイン100 リッチショコラ味", "review": {"@type": "Review", "reviewRating": {"@type": "Rating", "ratingValue": 4.1, "bestRating": "5", "worstRating": "1"}, "author": {"@type": "Person", "name": "モノベース運営事務局"}, "publisher": {"@type": "Organization", "name": "モノベース", "url": "https://monobase.site", "logo": {"@type": "ImageObject", "url": "https://monobase.site/assets/img/apple-touch-icon.png", "width": 180, "height": 180}}, "datePublished": "2026-10-11", "url": "https://monobase.site/articles/health-20261011"}}</script>

@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media='all';this.onload=null">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&text=%E3%82%B9%E3%83%8E%E3%83%99%E3%83%A2%E3%83%BC&display=swap" media="print" onload="this.media='all';this.onload=null">
-<link rel="stylesheet" href="../assets/style-v2.min.css?v=76847bfa">
+<link rel="stylesheet" href="../assets/style-v2.min.css?v=3f6d8fdb">
 <script>
   (function () {
     var off = location.hostname !== 'monobase.site';
@@ -145,7 +145,7 @@
             <span class="rating-score-wrap"><span class="rating-score">4.2</span>
             <span class="rating-label">/ 5.0（当サイト独自評価です。3台を複数OSで保護できる構成と3年版の導入しやすさを評価し、更新条件が購入時と別に確認必要な点を減点しました。）</span></span>
           </div>
-          <div class="summary-body">
+          <div class="summary-body is-conclusion">
             <div class="summary-3lines">3行でわかる結論</div>
             <ul class="summary-list">
               <li><b class="li-t">家族や複数端末を1契約で管理しやすい</b><span class="li-b">CLOZESTの商品ページ情報では、Windows・Mac・Android・iOS/iPadOSなどを1つの契約で3台まで保護できます。パソコンとスマートフォンを別々に契約する手間を減らしたい人に向きます。</span></li>
@@ -153,11 +153,11 @@
               <li><b class="li-t">更新時の条件は購入時と分けて見る</b><span class="li-b">公式の更新案内では、契約期間や自動更新の扱いに別条件があります。購入前に、現在の販売条件と契約終了後の更新条件を分けて確認してください。</span></li>
             </ul>
           </div>
-          <div class="summary-body">
+          <div class="summary-body is-fit">
             <div class="summary-3lines">向いている人／向いていない人</div>
             <ul class="summary-list">
-              <li><strong>向いている人：</strong>パソコンとスマートフォンをまとめて管理したい人、複数台を数年単位で使う人、対応OSと必要な機能を確認したい人</li>
-              <li><strong>向いていない人：</strong>1台だけを短期間使う人、契約終了後も購入時と同じ条件を望む人、対象OSを確認せずに選びたい人</li>
+              <li class="summary-fit-item is-good"><strong>向いている人</strong>パソコンとスマートフォンをまとめて管理したい人、複数台を数年単位で使う人、対応OSと必要な機能を確認したい人</li>
+              <li class="summary-fit-item is-not"><strong>向いていない人</strong>1台だけを短期間使う人、契約終了後も購入時と同じ条件を望む人、対象OSを確認せずに選びたい人</li>
             </ul>
           </div>
           <div class="summary-gb">
@@ -202,8 +202,8 @@
           </ol>
         </nav>
         <div class="article-body">
-          <p>トレンドマイクロ VB_03-005 <a class="past-link" href="../articles/kitchen-20260908-2" title="シュウ ウエムラ アルティム8∞ ベストセラーキット SHU30001JP 利用者の声">利用者の声</a>｜3年3台版の対応端末を確認すると、Windows・Mac・Android・iOS/iPadOSなど、複数の端末を一つの契約で管理したい人に向くダウンロード版です。楽天市場のトレンドマイクロ公式ショップでは、3年・3台の構成が確認できます。</p>
-          <p>一方で、購入時の3年版と契約更新時の条件は同じとは限りません。購入直後の導入だけでなく、契約終了後の更新方法や自動更新の扱いまで確認して選ぶことが重要です。</p>
+          <p class="article-lead">トレンドマイクロ VB_03-005 <a class="past-link" href="../articles/kitchen-20260908-2" title="シュウ ウエムラ アルティム8∞ ベストセラーキット SHU30001JP 利用者の声">利用者の声</a>｜3年3台版の対応端末を確認すると、Windows・Mac・Android・iOS/iPadOSなど、複数の端末を一つの契約で管理したい人に向くダウンロード版です。楽天市場のトレンドマイクロ公式ショップでは、3年・3台の構成が確認できます。</p>
+          <p class="article-lead">一方で、購入時の3年版と契約更新時の条件は同じとは限りません。購入直後の導入だけでなく、契約終了後の更新方法や自動更新の扱いまで確認して選ぶことが重要です。</p>
           <h2 id="sec-goodfor">こんな人におすすめ</h2>
           <div class="goodfor-box">
             <div class="goodfor-head"><svg class="hd-icon" aria-hidden="true" focusable="false"><use href="#i-good"></use></svg> この使い方なら、買って後悔しにくい</div>
@@ -364,28 +364,29 @@
             <p>この商品では、長期・複数台という契約条件と、実際の設定作業のしやすさを別々に見ることが購入判断の軸になります。</p>
           </div>
           <h2 id="sec-voice">利用者の声（良い声と気になる声）</h2>
-          <p>楽天市場の公式ショップに掲載された利用者の声から、確認できた傾向をまとめます。個別投稿の引用や投稿者の属性は扱わず、販売ページで確認できた内容だけを記載します。</p>
-          <p><strong>良い声</strong></p>
-          <h3>購入後のダウンロードが早いという評価</h3>
+          <p class="voices-intro">楽天市場の公式ショップに掲載された利用者の声から、確認できた傾向をまとめます。個別投稿の引用や投稿者の属性は扱わず、販売ページで確認できた内容だけを記載します。</p>
+          <p class="voice-group-label is-good">良い声</p>
+          <h3 class="voice-heading">購入後のダウンロードが早いという評価</h3>
           <div class="voice">
-            <span class="voice-name">楽天市場の利用者の声</span>
-            購入後すぐダウンロードできたという内容が確認されています。配送を待たずに導入を始めたい人にとって、ダウンロード版の利点として受け止められています。
+            <div class="voice-text">購入後すぐダウンロードできたという内容が確認されています。配送を待たずに導入を始めたい人にとって、ダウンロード版の利点として受け止められています。</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>楽天市場の利用者の声</span></div>
           </div>
-          <h3>複数台・長期間で使いやすいという評価</h3>
+          <h3 class="voice-heading">複数台・長期間で使いやすいという評価</h3>
           <div class="voice">
-            <span class="voice-name">楽天市場の利用者の声</span>
-            複数台を長期間使いやすいという内容が確認されています。3年・3台という販売構成と、端末をまとめて管理したい使い方が結びついています。
+            <div class="voice-text">複数台を長期間使いやすいという内容が確認されています。3年・3台という販売構成と、端末をまとめて管理したい使い方が結びついています。</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>楽天市場の利用者の声</span></div>
           </div>
-          <p><strong>気になる声と、その対策</strong></p>
-          <h3>更新やインストールでサポートが必要だったという声</h3>
+          <p class="voice-group-label is-negative">気になる声と、その対策</p>
+          <h3 class="voice-heading">更新やインストールでサポートが必要だったという声</h3>
           <div class="voice is-negative">
-            <span class="voice-name">楽天市場の利用者の声</span>
-            一部の利用者の声では、更新やインストールの場面でサポートが必要だったとされています。商品がダウンロード版であるため、購入後の登録や端末設定まで確認する必要があります。
+            <div class="voice-text">一部の利用者の声では、更新やインストールの場面でサポートが必要だったとされています。商品がダウンロード版であるため、購入後の登録や端末設定まで確認する必要があります。</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>楽天市場の利用者の声</span></div>
           </div>
           <div class="fix-box">
             <span class="fix-title"><svg class="hd-icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> 購入前に端末と導入手順を整理する</span>
             使う端末を3台までに絞り、OS名と導入手順を事前に確認してください。購入後に迷った場合に備えて、公式サポートの案内も確認しておくと対応しやすくなります。
           </div>
+          <p class="voices-source-note">出典は各引用の下に明記しています。メーカー公表の仕様とは分けて掲載しています。</p>
           <p>利用者の声を購入判断に使うときは、導入の早さ、複数台での使いやすさ、設定時のサポート要否を分けて読みます。これらを分けると、3年3台版が自分の端末構成に合うか判断しやすくなります。</p>
           <aside class="promo-mid" aria-label="広告"><span class="promo-mid-label">PR</span><a href="//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3780530&pid=892700826" rel="nofollow"><img src="//ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=3780530&pid=892700826" border="0"></a></aside>
           <div class="personal-note">
@@ -707,7 +708,7 @@
 
 <button class="to-top" id="toTop" aria-label="ページ上部へ戻る">▲</button>
 
-<script src="../assets/main.min.js?v=76847bfa" defer></script>
+<script src="../assets/main.min.js?v=3f6d8fdb" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "トレンドマイクロ ウイルスバスター クラウド VB_03-005 利用者の声｜3年3台版の対応端末と更新条件", "description": "ウイルスバスター クラウド VB_03-005の3年3台版を、公式情報と楽天市場の利用者の声から分析。対応端末と更新条件を確認します。", "datePublished": "2026-09-14", "dateModified": "2026-10-06", "author": {"@type": "Person", "name": "モノベース運営事務局", "url": "https://monobase.site/about"}, "publisher": {"@type": "Organization", "name": "モノベース", "url": "https://monobase.site", "logo": {"@type": "ImageObject", "url": "https://monobase.site/assets/img/apple-touch-icon.png", "width": 180, "height": 180}}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://monobase.site/articles/pc-20260914"}, "inLanguage": "ja", "keywords": "トレンドマイクロ、ウイルスバスター クラウド、VB_03-005、セキュリティソフト、利用者の声、3年3台版"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://monobase.site/"}, {"@type": "ListItem", "position": 2, "name": "パソコン", "item": "https://monobase.site/category-pc"}, {"@type": "ListItem", "position": 3, "name": "トレンドマイクロ ウイルスバスター クラウド VB_03-005 利用者の声", "item": "https://monobase.site/articles/pc-20260914"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "ウイルスバスター クラウド ダウンロード 3年3台版", "review": {"@type": "Review", "reviewRating": {"@type": "Rating", "ratingValue": 4.2, "bestRating": "5", "worstRating": "1"}, "author": {"@type": "Person", "name": "モノベース運営事務局"}, "publisher": {"@type": "Organization", "name": "モノベース", "url": "https://monobase.site", "logo": {"@type": "ImageObject", "url": "https://monobase.site/assets/img/apple-touch-icon.png", "width": 180, "height": 180}}, "datePublished": "2026-09-14", "url": "https://monobase.site/articles/pc-20260914"}}</script>

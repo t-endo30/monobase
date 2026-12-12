@@ -3687,13 +3687,13 @@ def render_article(a):
         fit_lines = []
         if _fit_titles("good_for"):
             fit_lines.append(
-                f"<li><strong>向いている人：</strong>{e(_fit_titles('good_for'))}</li>")
+                f'<li class="summary-fit-item is-good"><strong>向いている人</strong>{e(_fit_titles("good_for"))}</li>')
         if _fit_titles("not_for"):
             fit_lines.append(
-                f"<li><strong>向いていない人：</strong>{e(_fit_titles('not_for'))}</li>")
+                f'<li class="summary-fit-item is-not"><strong>向いていない人</strong>{e(_fit_titles("not_for"))}</li>')
         fit = ""
         if fit_lines:
-            fit = ('          <div class="summary-body">\n'
+            fit = ('          <div class="summary-body is-fit">\n'
                    '            <div class="summary-3lines">向いている人／向いていない人</div>\n'
                    '            <ul class="summary-list">\n'
                    + "".join(f"              {li}\n" for li in fit_lines)
@@ -3701,7 +3701,7 @@ def render_article(a):
         cta = shop_buttons(a, price_note(a))
         add(f'''        <section class="summary-box">
           <div class="summary-head">{mark(a.get("verdict_title","結論"))}</div>
-{rating}          <div class="summary-body">
+{rating}          <div class="summary-body is-conclusion">
             <div class="summary-3lines">3行でわかる結論</div>
             <ul class="summary-list">
 {items}            </ul>
@@ -3766,7 +3766,7 @@ def render_article(a):
 
     body_at = len(b)
     add('        <div class="article-body">\n')
-    add(paras(a.get("lead")))
+    add(paras(a.get("lead"), "article-lead"))
 
     # 結論の直後に「誰に向くか」を対で置く（結論ファースト）。
     gf = a.get("good_for", {})
@@ -3944,20 +3944,21 @@ def render_article(a):
             _vhead = "利用者の声（良い声）"
         add(f'          <h2 id="sec-voice">{_vhead}</h2>\n')
         if a.get("voices_intro"):
-            add(f'          <p>{a["voices_intro"]}</p>\n')
+            add(f'          <p class="voices-intro">{a["voices_intro"]}</p>\n')
         _prev_neg = None
         for v in _pos + _neg:
             if _pos and _neg and bool(v.get("negative")) != _prev_neg:
                 _prev_neg = bool(v.get("negative"))
                 _glabel = "気になる声と、その対策" if _prev_neg else "良い声"
-                add(f'          <p><strong>{_glabel}</strong></p>\n')
+                _gclass = "is-negative" if _prev_neg else "is-good"
+                add(f'          <p class="voice-group-label {_gclass}">{_glabel}</p>\n')
             st = (f'<span class="voice-stars">{stars(v["stars"])}</span>'
                   if v.get("stars") else "")
             neg = " is-negative" if v.get("negative") else ""
-            add(f'''          <h3>{v.get("heading","")}</h3>
+            add(f'''          <h3 class="voice-heading">{v.get("heading","")}</h3>
           <div class="voice{neg}">
-            <span class="voice-name">{v.get("who","")}{st}</span>
-            {v.get("text","")}
+            <div class="voice-text">{v.get("text","")}</div>
+            <div class="voice-source"><span class="voice-source-label">出典</span><span>{e(v.get("who",""))}</span>{st}</div>
           </div>
 ''')
             # 対策が用意されていない声もある。空の箱だけが出て
@@ -3968,6 +3969,7 @@ def render_article(a):
             {v.get("fix","")}
           </div>
 ''')
+        add('          <p class="voices-source-note">出典は各引用の下に明記しています。メーカー公表の仕様とは分けて掲載しています。</p>\n')
         add(paras(a.get("voices_after")))
         add(shop_buttons_mid(a, "voices",
                              price_note(a)))
