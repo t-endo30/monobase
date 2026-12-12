@@ -6244,3 +6244,56 @@ body.has-mb-tray{padding-bottom:76px;}
   .is-home .home-body-main > .v2-section:first-child{padding-top:6px;}
   .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:10px;}
 }
+
+/* =========================================================================
+   2026-12-12 トップ赤線部分の余白詰め（スマホ指示・PCも同様）
+   1 見出し下 / 2 サブコピー・箱ロゴ下〜特長ボタン上 /
+   3 特長ボタン下〜数字の帯上 / 4 FEATURE見出し上 /
+   5 「編集部の特集」下〜カルーセル上 / 6 カード説明文下
+   スマホのヒーローは、後段の gap 指定（10px 48px）がスマホ側の
+   gap:0 12px を上書きしていて、行間10pxが各段の余白になっていた。
+   サブコピーは下揃え（align-self:end）のため、箱ロゴの高さぶん
+   見出し下に空きが出ていた。上揃えにして詰める。
+   ========================================================================= */
+@media (max-width:860px){
+  .hero-inner{padding:0 0 2px;gap:0 10px;}
+  .hero-title{margin-bottom:2px;line-height:1.12;}
+  .hero-sub{align-self:start;line-height:1.38;}
+  .hero-rule{margin:5px 0 0;}
+  .hero-figure{width:88%;justify-self:center;margin-top:-2px;}
+  .hero-points{margin-top:2px;gap:6px 8px;}
+  .hero-point{padding:6px 2px;gap:3px;}
+  .hero-stat{padding:6px 2px;}
+  .is-home .home-body-main > .v2-section:first-child{padding-top:2px;}
+  .is-home .home-body-main > .v2-section:first-child .section-frame-body{
+    padding-top:8px !important;
+  }
+  .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:6px;}
+  .card-grid.is-feat-carousel{padding-top:2px;padding-bottom:8px;}
+  .card-grid.is-feat-carousel > .card .card-note{
+    margin-top:6px;line-height:1.65;min-height:3.3em;max-height:3.3em;
+  }
+  .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:34px;}
+}
+@media (min-width:861px){
+  .hero-inner{padding:2px 0 0;gap:4px 48px;}
+  .hero-copy{padding-top:2px;}
+  .hero-title{margin-bottom:4px;}
+  .hero-rule{margin:6px 0 0;}
+  .hero-figure{max-width:236px;margin-top:-8px;}
+  .hero-points{gap:12px;}
+  .hero-point{min-height:56px;padding:7px 14px;}
+  .is-home .v2-section.is-stats,
+  .is-home .v2-section + .v2-section.is-stats{padding:6px 0 8px;}
+  .is-home .hs-nums li{padding:7px 8px;}
+  .is-home .home-body-main > .v2-section:first-child{padding-top:10px;}
+  .is-home .home-body-main > .v2-section:first-child .section-frame-body{
+    padding-top:9px !important;
+  }
+  .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:10px;}
+  .card-grid.is-feat-carousel{padding-top:2px;padding-bottom:10px;}
+  .card-grid.is-feat-carousel > .card .card-note{
+    margin-top:6px;line-height:1.65;min-height:3.3em;max-height:3.3em;
+  }
+  .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:38px;}
+}
