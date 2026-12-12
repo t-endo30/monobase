@@ -5791,3 +5791,95 @@ h1,h2,h3,h4,
 @media (max-width:860px){
   .card-stats.is-no-price::before{font-size:13.5px;}
 }
+
+/* =========================================================================
+   2026-12-12 追加機能: 比較 / お気に入り / 並び替え・絞り込み /
+   向いている人で探す
+   ========================================================================= */
+.card,.row-item{position:relative;}
+.mb-tools{
+  position:absolute;right:8px;bottom:8px;z-index:3;
+  display:flex;gap:6px;align-items:center;
+}
+.row-item .mb-tools{bottom:10px;}
+.mb-tool{
+  appearance:none;border:1px solid var(--line,#ddd);background:#fff;
+  color:var(--ink,#222);font-size:11.5px;line-height:1;
+  padding:6px 9px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+.mb-tool:hover{border-color:var(--muted-2,#999);}
+.mb-cmp.is-on{background:var(--ink,#222);border-color:var(--ink,#222);color:#fff;}
+.mb-fav{width:28px;height:28px;padding:0;}
+.mb-fav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;}
+.mb-fav.is-on{color:#c0392b;border-color:#c0392b;}
+.mb-fav.is-on svg{fill:#c0392b;stroke:#c0392b;}
+.header-fav svg{width:24px;height:24px;}
+.mb-tray{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;
+  display:flex;gap:10px;align-items:center;
+  background:var(--ink,#222);color:#fff;border-radius:999px;
+  padding:9px 10px 9px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);
+  font-size:13px;max-width:calc(100vw - 24px);white-space:nowrap;
+}
+.mb-tray-go{
+  background:#fff;color:var(--ink,#222);border-radius:999px;
+  padding:7px 14px;font-weight:700;text-decoration:none;
+}
+.mb-tray-hint{color:#cfcfc9;font-size:12px;}
+.mb-tray-clear{
+  appearance:none;border:0;background:transparent;color:#cfcfc9;
+  font-size:12px;cursor:pointer;padding:6px 8px;
+}
+body.has-mb-tray{padding-bottom:76px;}
+.list-tools{
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+  margin:0 0 18px;padding:12px 14px;
+  border:1px solid var(--line,#e3e3de);border-radius:10px;background:#fff;
+}
+.lt-field{display:inline-flex;gap:8px;align-items:center;font-size:13px;}
+.lt-field select{
+  appearance:none;border:1px solid var(--line,#ddd);border-radius:999px;
+  background:#fff;padding:7px 28px 7px 12px;font-size:13px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+.lt-check{display:inline-flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;}
+.lt-check input{width:16px;height:16px;accent-color:var(--ink,#222);}
+.lt-count{margin-left:auto;font-size:12.5px;color:var(--muted-2,#777);}
+.cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.cmp-table{border-collapse:collapse;width:100%;min-width:560px;background:#fff;}
+.cmp-table th,.cmp-table td{
+  border:1px solid var(--line,#e3e3de);padding:12px 14px;
+  vertical-align:top;text-align:left;font-size:13.5px;line-height:1.65;
+}
+.cmp-table tbody th{
+  width:110px;background:var(--bg-2,#f7f7f4);font-size:12.5px;white-space:nowrap;
+}
+.cmp-head img{
+  display:block;width:100%;max-width:180px;aspect-ratio:4/3;
+  object-fit:contain;background:var(--bg-2,#f7f7f4);margin-bottom:10px;
+}
+.cmp-head a{color:inherit;text-decoration:none;font-weight:700;line-height:1.5;}
+.cmp-head a:hover{text-decoration:underline;}
+.cmp-list{margin:0;padding-left:1.1em;}
+.cmp-list li{margin:0 0 4px;}
+.cmp-note{font-size:12px;color:var(--muted-2,#777);margin-top:12px;}
+[data-audience-chips] .chip .n{
+  font-family:var(--font-en);font-size:10.5px;color:var(--muted-2,#777);
+  margin-left:6px;letter-spacing:.06em;
+}
+[data-audience-chips] .chip.is-on{background:var(--ink,#222);border-color:var(--ink,#222);color:#fff;}
+[data-audience-chips] .chip.is-on .n{color:#a5a5a1;}
+@media (max-width:860px){
+  .mb-tools{right:6px;bottom:6px;}
+  .mb-tool{font-size:11px;padding:5px 8px;}
+  .mb-fav{width:26px;height:26px;}
+  .list-tools{gap:9px 12px;padding:11px 12px;}
+  .lt-count{margin-left:0;}
+  .cmp-table{min-width:520px;}
+  .cmp-table tbody th{width:88px;}
+  .mb-tray{font-size:12.5px;padding:8px 8px 8px 14px;}
+}

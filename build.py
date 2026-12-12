@@ -103,6 +103,8 @@ def rank_item(a, p):
             "st": card_stats_data(a),
             "proof": bool(card_proof(a)),
             "score": a.get("rating", {}).get("score") or 0,
+            "cn": 1 if a.get("cons") else 0,
+            "au": audience_keys(a),
             "date": a.get("date", "")}
 
 
@@ -1485,6 +1487,9 @@ def _v2_drawer_links(p):
     # 新着とランキングは、下のタブと同じ入口をここにも置く。
     # 引き出しを開いたまま探せるようにするため、上のほうに並べる。
     yield ("新着記事", "NEW", f"{p}new.html")
+    yield ("向いている人で探す", "FOR YOU", f"{p}audience.html")
+    yield ("商品を比較する", "COMPARE", f"{p}compare.html")
+    yield ("お気に入り", "FAVORITES", f"{p}favorites.html")
     yield ("ランキング", "RANKING", f"{p}ranking.html")
     yield ("サイトマップ", "SITEMAP", f"{p}sitemap.html")
     yield ("運営者情報", "ABOUT", f"{p}about.html")
@@ -1552,6 +1557,11 @@ def header(current, p, crumbs=None, current_sub="", band=""):
             drawer += cat_row
     search = (f'<a class="header-search" href="{p}search.html" aria-label="サイト内を検索">'
               f'{IC_SEARCH_V2}</a>' if FEAT.get("search") else "")
+    fav = (f'<a class="header-search header-fav" href="{p}favorites.html" '
+           f'aria-label="お気に入り">'
+           f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+           f'stroke-width="1.7" stroke-linejoin="round">'
+           f'<path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2 .8-1.2 2.2-2 3.8-2 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2z"/></svg></a>')
 
     # カテゴリーのドット絵アイコン（tools/make_icons.py が作るスプライト）。
     # 新デザインのナビでは使っていないが、記事本文の中に <use href="#i-…"> が
@@ -1569,7 +1579,7 @@ def header(current, p, crumbs=None, current_sub="", band=""):
     </a>
     <nav class="v2-nav" aria-label="メニュー"><ul>{nav}</ul></nav>
     <span class="header-rule" aria-hidden="true"></span>
-    {search}
+    {search}{fav}
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="drawer" aria-label="メニューを開く">
       <span></span><span></span><span></span>
     </button>
@@ -1932,6 +1942,37 @@ def card_stats_data(a):
     return out
 
 
+# 「向いている人」タグ（2026-12-12追加）。
+# 記事の結論（good_for / summary）に実際に書かれている言葉からだけ
+# 機械的に付ける。書かれていない切り口は付けない（無理な分類をしない）。
+AUDIENCE_TAGS = [
+    ("desk", "デスク・作業環境", r"デスク|机の上|作業環境|在宅ワーク|テレワーク"),
+    ("carry", "外出・持ち運び", r"外出|持ち運|携帯|バッグ|ポケット|旅行"),
+    ("space", "省スペース", r"省スペース|狭い|コンパクト|置き場所|収納場所"),
+    ("family", "家族・共有", r"家族|共有|子ども|子供|みんなで"),
+    ("easy", "手間を減らしたい", r"手間|面倒|自動で|時短|ほったらかし"),
+    ("quiet", "静かさ重視", r"静か|静音|騒音|音が気|夜間"),
+    ("solo", "一人暮らし", r"一人暮らし|ひとり暮らし"),
+    ("rental", "賃貸・後付け", r"賃貸|後付け|工事不要|穴あけ不要|原状回復"),
+]
+AUDIENCE_LABEL = {k: label for k, label, _ in AUDIENCE_TAGS}
+
+
+def audience_keys(a):
+    text = json.dumps([a.get("good_for"), a.get("summary")],
+                      ensure_ascii=False)
+    return [k for k, _label, pat in AUDIENCE_TAGS if re.search(pat, text)]
+
+
+def card_data_attrs(a):
+    """一覧カードに付ける、並び替え・絞り込み用の値（JSが読む）。"""
+    d = card_stats_data(a)
+    return (f' data-price="{d.get("p") or ""}" data-rating="{d.get("r") or ""}"'
+            f' data-reviews="{d.get("n") or ""}"'
+            f' data-cons="{"1" if a.get("cons") else ""}"'
+            f' data-audience="{" ".join(audience_keys(a))}"')
+
+
 def card_stats(a, reserve_line=False):
     """一覧のタイルに出す、価格と口コミの短い行（HTML）。
 
@@ -2007,7 +2048,7 @@ def v2_card(a, p, no=None, flags=""):
     fl = f' data-flags="{flags}"' if flags else ""
     href = (f'<a class="card" href="{p}articles/{e(a["slug"])}.html" '
             f'data-cat="{e(a.get("category",""))}" data-slug="{e(a["slug"])}" '
-            f'data-date="{e(a.get("date",""))}"{fl}>')
+            f'data-date="{e(a.get("date",""))}"{card_data_attrs(a)}{fl}>')
     # 通常のタイルはカテゴリーを本文側の日付行へ置く。ランキングだけは
     # カルーセルの画像右上にカテゴリー札を重ねるため、画像内版を残す。
     cat_in = f'<span class="card-cat card-cat-in">&nbsp;{e(cat)}&nbsp;</span>' if no else ""
@@ -2068,7 +2109,7 @@ def v2_row(a, p, numbered=None, detail=False, flags="", feature_list=False):
         f'{card_proof(a)}</span>')
     return (f'<a class="row-item" href="{p}articles/{e(a["slug"])}.html" '
             f'data-cat="{e(a.get("category",""))}" data-slug="{e(a["slug"])}" '
-            f'data-date="{e(a.get("date",""))}"{fl}>'
+            f'data-date="{e(a.get("date",""))}"{card_data_attrs(a)}{fl}>'
             f'<span class="thumb{tcls}"{tsrc}><img src="{e(src)}" '
             f'alt="{e(a.get("list_title") or a["title"])}" loading="lazy" decoding="async" '
             f'onerror="this.onerror=null;this.src=\'{e(fallback)}\';this.closest(\'.thumb\').classList.remove(\'is-shop\')">'
@@ -4405,6 +4446,8 @@ def v2_pool_json(items, p):
             "as": str(a.get("asin") or "").strip(),
             "st": card_stats_data(a),
             "proof": bool(card_proof(a)),
+            "cn": 1 if a.get("cons") else 0,
+            "au": audience_keys(a),
         })
     return pool
 
@@ -5007,6 +5050,108 @@ def v2_sub_nav(c, p, current_sub=""):
 LIST_PAD = "padding:40px 0 28px"
 
 
+def v2_list_tools(items):
+    """一覧の並び替え・絞り込み（2026-12-12追加）。
+    並び替えは評価・口コミ件数・価格、絞り込みはデメリット記載の
+    有無と「向いている人」タグ。実処理は assets/main.js が行い、
+    JSが無ければ元の並びのまま全件出る。"""
+    if len(items) < 3:
+        return ""
+    present = [k for k, _l, _p in AUDIENCE_TAGS
+               if any(k in audience_keys(a) for a in items)]
+    aud_opts = "".join(
+        f'<option value="{k}">{e(AUDIENCE_LABEL[k])}</option>' for k in present)
+    aud = (f'<label class="lt-field"><span>向いている人</span>'
+           f'<select data-lt-audience><option value="">すべて</option>'
+           f'{aud_opts}</select></label>') if present else ""
+    return (
+        '<div class="list-tools" data-list-tools>'
+        '<label class="lt-field"><span>並び替え</span>'
+        '<select data-lt-sort>'
+        '<option value="new">新しい順</option>'
+        '<option value="rating">評価が高い順</option>'
+        '<option value="reviews">口コミが多い順</option>'
+        '<option value="price-asc">価格が安い順</option>'
+        '<option value="price-desc">価格が高い順</option>'
+        '</select></label>'
+        + aud
+        + '<label class="lt-check"><input type="checkbox" data-lt-cons>'
+          '<span>デメリット記載あり</span></label>'
+        f'<span class="lt-count" data-lt-count>{len(items)}件</span>'
+        '</div>\n')
+
+
+def build_compare():
+    p = "./"
+    body = v2_page_head(
+        "商品を比較する",
+        crumbs=[("ホーム", f"{p}index.html"), ("商品を比較する", None)],
+        lead="一覧のカードで「比較」にチェックした商品（最大3件）を、"
+             "価格・評価・口コミ件数・良い点と気になる点で横並びに比べられます。"
+             "データが無い項目は「—」と表示します。")
+    body += v2_section(
+        '<div data-compare-root><p class="empty-state">比較する商品が'
+        'まだ選ばれていません。一覧のカードにある「比較」ボタンで'
+        '2〜3件選んでください。</p></div>',
+        style=LIST_PAD)
+    return page(f"商品を比較する - {NAME}",
+                f"{NAME}の商品比較ページです。気になる商品を最大3件まで横並びで比べられます。",
+                "", p, f"{BASE_URL}/compare.html", body,
+                body_class="is-listing", noindex=True,
+                crumbs=[("ホーム", f"{p}index.html"), ("商品を比較する", None)])
+
+
+def build_favorites():
+    p = "./"
+    body = v2_page_head(
+        "お気に入り",
+        crumbs=[("ホーム", f"{p}index.html"), ("お気に入り", None)],
+        lead="カードのハートで保存した記事の一覧です。"
+             "保存先はこのブラウザの中だけ（ログイン不要）で、"
+             "外部に送信されることはありません。")
+    body += v2_section(
+        '<div data-favorites-root><p class="empty-state">お気に入りは'
+        'まだありません。一覧のカードにあるハートボタンで保存できます。</p></div>',
+        style=LIST_PAD)
+    return page(f"お気に入り - {NAME}",
+                f"{NAME}のお気に入り一覧です。保存した記事をこのブラウザで見返せます。",
+                "", p, f"{BASE_URL}/favorites.html", body,
+                body_class="is-listing", noindex=True,
+                crumbs=[("ホーム", f"{p}index.html"), ("お気に入り", None)])
+
+
+def build_audience():
+    p = "./"
+    counts = {k: sum(1 for a in PUBLISHED if k in audience_keys(a))
+              for k, _l, _pat in AUDIENCE_TAGS}
+    chips = "".join(
+        f'<button type="button" class="chip" data-audience-chip="{k}">'
+        f'{e(label)}<span class="n">{counts[k]}</span></button>'
+        for k, label, _pat in AUDIENCE_TAGS if counts[k])
+    body = v2_page_head(
+        "向いている人で探す",
+        crumbs=[("ホーム", f"{p}index.html"), ("向いている人で探す", None)],
+        lead="各記事の結論に書かれた「向いている人」を切り口に、"
+             "記事を探せます。タグは記事本文に実際に書かれている"
+             "内容から付けています。")
+    inner = ('<div class="search-panel"><div class="chip-group is-open">'
+             '<p class="chip-label en-label">FOR YOU</p>'
+             f'<div class="chips" data-audience-chips>{chips}</div></div>'
+             '<p class="search-status" data-audience-status aria-live="polite"></p></div>'
+             '<div class="row-list" data-audience-results></div>'
+             '<p class="empty-state" data-audience-empty>上の切り口を選ぶと、'
+             '当てはまる記事がここに出ます。</p>')
+    body += v2_section(inner, style="padding:36px 0 80px")
+    return page(f"向いている人で探す - {NAME}",
+                f"{NAME}の記事を「向いている人」の切り口で探せるページです。",
+                "", p, f"{BASE_URL}/audience.html", body,
+                body_class="is-listing",
+                crumbs=[("ホーム", f"{p}index.html"), ("向いている人で探す", None)],
+                extra_js=breadcrumb_ld([
+                    ("ホーム", f"{BASE_URL}/"),
+                    ("向いている人で探す", f"{BASE_URL}/audience.html")]))
+
+
 def build_category(c):
     p = "./"
     items = [a for a in PUBLISHED if listed_in(a, c["key"])]
@@ -5027,7 +5172,7 @@ def build_category(c):
     # 予算の3枚とこの一覧が同じ形のタイルで続き、区画の境目が「一覧の途中の
     # 謎の隙間」に見えていた（2026-09-30、ユーザー指摘）。
     all_head = v2_sec_head("ALL", "すべての記事") if budget else ""
-    body += v2_section(all_head + v2_rows(items, p, detail=True,
+    body += v2_section(all_head + v2_list_tools(items) + v2_rows(items, p, detail=True,
                                           feature_list=c["key"] == "feature")
                        + promo_row_slot(),
                        style=LIST_PAD)
@@ -5078,7 +5223,7 @@ def build_subcategory(c, sc):
     if budget:
         body += v2_section(v2_sec_head("BUDGET", "予算で探す") + budget)
     all_head = v2_sec_head("ALL", "すべての記事") if budget else ""   # build_category と同じ
-    body += v2_section(all_head + v2_rows(items, p,
+    body += v2_section(all_head + v2_list_tools(items) + v2_rows(items, p,
                                           feature_list=c["key"] == "feature"),
                        style="padding:40px 0 80px")
     return page(f'{sc["label"]}の記事一覧 - {NAME}',
@@ -5125,7 +5270,7 @@ def build_new():
         key=lambda a: a.get("date", ""), reverse=True)
     body = v2_page_head("新着記事",
                         lead="掲載から1週間以内の記事を、新しい順に並べています。", count=len(items))
-    body += v2_section(v2_rows(items, p, flags="new") + promo_row_slot(),
+    body += v2_section(v2_list_tools(items) + v2_rows(items, p, flags="new") + promo_row_slot(),
                        style=LIST_PAD)
     return page(f"新着記事 - {NAME}", f"{NAME}の新着記事一覧です。利用者の声と公式仕様を突き合わせた商品レビュー・選び方ガイドを、公開の新しい順に並べています。", "new", p,
                 f"{BASE_URL}/new.html", body, body_class="is-listing",
@@ -5177,7 +5322,7 @@ def build_sitemap():
         1 for c in CATS for sc in c.get("sub", [])
         if subcat_indexable(c["key"], sc["key"])
     )
-    sitemap_entry_count = 3  # ホーム・新着記事・カテゴリー一覧
+    sitemap_entry_count = 4  # ホーム・新着記事・カテゴリー一覧・向いている人
     sitemap_entry_count += 6  # 運営者情報等の固定ページ
     if FEAT.get("contact_form"):
         sitemap_entry_count += 1
@@ -6094,6 +6239,9 @@ def main():
     write("new.html", build_new()); written.append("new.html")
     write("categories.html", build_categories()); written.append("categories.html")
     write("ranking.html", build_ranking()); written.append("ranking.html")
+    write("compare.html", build_compare()); written.append("compare.html")
+    write("favorites.html", build_favorites()); written.append("favorites.html")
+    write("audience.html", build_audience()); written.append("audience.html")
     for c in CATS:
         f = f'category-{c["key"]}.html'
         write(f, build_category(c)); written.append(f)
@@ -6131,6 +6279,11 @@ def main():
             "score": a.get("rating", {}).get("score") or 0,
             "st": card_stats_data(a),
             "proof": bool(card_proof(a)),
+            "pros": (a.get("pros") or [])[:3],
+            "cons": (a.get("cons") or [])[:3],
+            "goodFor": [it.get("title", "") for it in
+                        ((a.get("good_for") or {}).get("items") or [])][:3],
+            "audience": audience_keys(a),
             "url": f'articles/{a["slug"]}'} for a in PUBLISHED]
     write("search.json", json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
     written.append("search.json")
@@ -6151,7 +6304,8 @@ def main():
 
     urls = [(BASE_URL + "/", "1.0", newest)]
     urls += [(f'{BASE_URL}/new.html', "0.7", newest),
-             (f'{BASE_URL}/categories.html', "0.8", newest)]
+             (f'{BASE_URL}/categories.html', "0.8", newest),
+             (f'{BASE_URL}/audience.html', "0.7", newest)]
     # カテゴリーページは、記事が十分に載っているものだけ載せる。
     #
     # サイトマップは「ここを見に来てほしい」という申告なので、

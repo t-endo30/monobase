@@ -128,7 +128,12 @@ function titleHtml(t) {
     return '' +
       '<a class="row-item" href="./' + esc(item.url) + '"' +
         ' data-cat="' + esc(item.cat || '') + '" data-slug="' + esc(item.slug || '') +
-        '" data-date="' + esc(item.date || '') + '">' +
+        '" data-date="' + esc(item.date || '') + '"' +
+        ' data-price="' + ((item.st || {}).p || '') + '"' +
+        ' data-rating="' + ((item.st || {}).r || '') + '"' +
+        ' data-reviews="' + ((item.st || {}).n || '') + '"' +
+        ' data-cons="' + ((item.cons || []).length ? '1' : '') + '"' +
+        ' data-audience="' + esc((item.audience || []).join(' ')) + '">' +
       '<span class="thumb">' +
           '<img src="' + esc(thumbUrl(item.thumb)) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">' +
         '</span>' +

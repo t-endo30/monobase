@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://monobase.site/audience</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://monobase.site/category-feature</loc>
     <lastmod>2026-12-11</lastmod>
     <priority>0.8</priority>
