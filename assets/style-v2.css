@@ -5612,3 +5612,49 @@ h1,h2,h3,h4,
   white-space:nowrap;
   flex:0 0 auto;
 }
+
+/* =========================================================================
+   2026-12-12 レイアウト崩れ修正（1920px幅の実画面再確認への対応）
+   ========================================================================= */
+/* 1) ホバーでカード全面が黒地になったとき、価格・評価・送料札の文字が
+   黒地に埋もれていた。白へ切り替える対象に価格行（.card-stats 配下）を
+   含める。「送料込」札は枠線も明るくする。 */
+.card .cs-price,.card .cs-rv,.card .cs-n,.card .cs-ship,
+.row-item .cs-price,.row-item .cs-rv,.row-item .cs-n,.row-item .cs-ship{
+  transition:color .08s ease,border-color .08s ease;
+}
+@media (hover:hover) and (min-width:861px){
+  .card:hover .cs-price,.card:hover .cs-rv,.card:hover .cs-n,
+  .card:hover .cs-ship,.card:hover .card-views,
+  .row-item:hover .cs-price,.row-item:hover .cs-rv,.row-item:hover .cs-n,
+  .row-item:hover .cs-ship{
+    color:#fff;transition-delay:.24s;
+  }
+  .card:hover .cs-ship,.row-item:hover .cs-ship{border-color:rgba(255,255,255,.55);}
+}
+@media (hover:none){
+  .row-item:active .cs-price,.row-item.is-tapping .cs-price,
+  .row-item:active .cs-rv,.row-item.is-tapping .cs-rv,
+  .row-item:active .cs-n,.row-item.is-tapping .cs-n,
+  .row-item:active .cs-ship,.row-item.is-tapping .cs-ship{
+    color:#fff;transition-delay:.14s;
+  }
+  .row-item:active .cs-ship,.row-item.is-tapping .cs-ship{
+    border-color:rgba(255,255,255,.55);
+  }
+}
+
+/* 2) RANKING/FEATUREカルーセルのタイトル3行目が価格行に重なっていた。
+   原因は通常カード用の2行制限（display:-webkit-box＋line-clamp:2）が
+   カルーセルにも残り、高さだけ3行ぶん確保しても中身が箱の外へ
+   はみ出して価格行に乗っていたこと。カルーセルでは行数制限を外し、
+   タイトルの箱が実際の行数ぶん伸びるようにする（最低3行ぶんは維持）。 */
+.card-grid.is-rank > .card .card-title{
+  display:block;
+  -webkit-line-clamp:none;
+  flex:0 0 auto;
+  height:auto;
+  max-height:none;
+  overflow:visible;
+}
+.card-grid.is-rank > .card .card-stats{flex:0 0 auto;}
