@@ -6297,3 +6297,30 @@ body.has-mb-tray{padding-bottom:76px;}
   }
   .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:38px;}
 }
+
+/* =========================================================================
+   2026-12-12 記事タイルの画像を少し小さく（A案）
+   縦型タイル（NEW/RANKING/BUDGET/検索・最近見た記事等）は、画像枠の
+   高さを正方形から約26%縮める（1/1 → 27/20）。モールの商品写真は
+   切り取らず、枠の高さに合わせた正方形のまま中央に置かれる。
+   横型タイル（スマホのNEW/PICK、カテゴリ一覧の行）は画像列そのものを
+   約26%細くし（スマホ140→104px、PCの行180→133px）、本文の幅を広げる。
+   特集サムネイル（16:9）と広告枠は対象外。デザインの方向性は変えない。
+   ========================================================================= */
+.card-grid:not(.is-feature):not(.is-feat-carousel) > .card:not(.promo-slot) .card-thumb{
+  aspect-ratio:27/20;
+}
+.row-list:not(.is-feature-list) > .row-item{
+  grid-template-columns:133px minmax(0,1fr);
+}
+@media (max-width:860px){
+  .card-grid:not(.is-rank):not(.is-feature):not(.is-feat-carousel):not(.is-budget-grid) > .card:not(.promo-slot){
+    grid-template-columns:104px minmax(0,1fr);
+  }
+  .card-grid:not(.is-rank):not(.is-feature):not(.is-feat-carousel):not(.is-budget-grid) > .card:not(.promo-slot) .card-thumb{
+    aspect-ratio:1/1;
+  }
+  .row-list:not(.is-feature-list) > .row-item{
+    grid-template-columns:104px minmax(0,1fr);
+  }
+}
