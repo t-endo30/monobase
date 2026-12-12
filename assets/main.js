@@ -160,26 +160,65 @@ document.addEventListener('touchstart', function () {}, { passive: true });
 (function () {
   'use strict';
 
-  /* ---- スクロール連動：追従CTA / トップへ戻る ---- */
+  /* ---- スクロール連動：スマホ下部バー（C案）/ トップへ戻る ----
+     下部バーは、結論（購入前の確認ボックス）をスクロールで過ぎた
+     後だけ出す。まとめ・フッター付近では消し、確認ボックスが
+     見えている間も出さない。×で閉じたらその記事では再表示しない。
+     ボタンは販売ページではなく #buy-confirm へ戻す。 */
   var sticky = document.getElementById('stickyCta');
   var toTop = document.getElementById('toTop');
-  var footer = document.querySelector('.site-footer');
-  if (!toTop || !footer) return;
+  var footer = document.querySelector('.v2-footer, .site-footer');
+  if (!toTop) return;
   var ticking = false;
+  var stickyClosed = false;
+  var stickyKey = sticky ? 'mb-sticky-closed-' + (sticky.getAttribute('data-slug') || location.pathname) : '';
+  try { stickyClosed = !!(stickyKey && window.localStorage.getItem(stickyKey)); } catch (e) {}
+  if (sticky) {
+    var closeBtn = sticky.querySelector('.sticky-cta-close');
+    if (closeBtn) closeBtn.addEventListener('click', function () {
+      stickyClosed = true;
+      try { window.localStorage.setItem(stickyKey, '1'); } catch (e) {}
+      sticky.classList.remove('is-visible');
+      sticky.hidden = true;
+      document.body.classList.remove('has-sticky-bar');
+    });
+  }
 
   function onScroll() {
     var y = window.pageYOffset || document.documentElement.scrollTop;
     var showAfter = 500;
 
-    /* フッターに到達したら追従CTAは隠す */
-    var footerTop = footer.getBoundingClientRect().top;
-    var nearFooter = footerTop < window.innerHeight;
-
     if (sticky) {
-      if (y > showAfter && !nearFooter) {
-        sticky.classList.add('is-visible');
+      var confirmBox = document.getElementById('buy-confirm');
+      var conclusion = document.getElementById('sec-conclusion');
+      var pastConfirm = !!(confirmBox &&
+        confirmBox.getBoundingClientRect().bottom < 0);
+      var nearEnd = false;
+      if (conclusion) {
+        nearEnd = conclusion.getBoundingClientRect().top < window.innerHeight;
+      }
+      if (!nearEnd && footer) {
+        nearEnd = footer.getBoundingClientRect().top < window.innerHeight;
+      }
+      var boxVisible = false;
+      var boxes = document.querySelectorAll('.buy-confirm');
+      for (var i = 0; i < boxes.length; i++) {
+        var r = boxes[i].getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) { boxVisible = true; break; }
+      }
+      var show = !stickyClosed && window.innerWidth <= 860 &&
+        pastConfirm && !nearEnd && !boxVisible;
+      if (show) {
+        sticky.hidden = false;
+        /* hidden を外した直後に is-visible を付けると遷移が効かない
+           環境があるため、次フレームで付ける */
+        window.requestAnimationFrame(function () {
+          if (!stickyClosed) sticky.classList.add('is-visible');
+        });
+        document.body.classList.add('has-sticky-bar');
       } else {
         sticky.classList.remove('is-visible');
+        document.body.classList.remove('has-sticky-bar');
       }
     }
 
@@ -197,6 +236,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
       ticking = true;
     }
   }, { passive: true });
+  window.addEventListener('resize', onScroll);
 
   onScroll();
 
@@ -2740,9 +2780,124 @@ var monoPromos = (function () {
       mark();
     }, 160);
   });
+  /* 自動送り（2026-12-12）:
+     約5.2秒ごとに次の特集へ滑らかに送る。スワイプ・矢印・タップ等の
+     操作後は10秒止め、画面外や非表示タブでは送らない。 */
+  var AUTO_INTERVAL = 5200;
+  var AUTO_RESUME = 10000;
+  var autoTimer = null;
+  var autoRaf = null;
+  var resumeAt = 0;
+  var inView = false;
+
+  function scheduleAuto(delay) {
+    if (autoTimer) window.clearTimeout(autoTimer);
+    autoTimer = window.setTimeout(advanceAuto, delay);
+  }
+  function stopAutoAnimation() {
+    if (!autoRaf) return;
+    window.cancelAnimationFrame(autoRaf);
+    autoRaf = null;
+    track.classList.remove('is-animating');
+  }
+  function pauseAuto() {
+    resumeAt = Date.now() + AUTO_RESUME;
+    stopAutoAnimation();
+    scheduleAuto(AUTO_RESUME);
+  }
+  function advanceAuto() {
+    autoTimer = null;
+    var wait = resumeAt - Date.now();
+    if (wait > 0) {
+      scheduleAuto(wait);
+      return;
+    }
+    if (document.hidden || !inView
+        || track.classList.contains('is-dragging')) {
+      scheduleAuto(600);
+      return;
+    }
+
+    var current = nearest();
+    var index = cards.indexOf(current);
+    var next = cards[index + 1];
+    if (!next) {
+      centerOn(real[0], true);
+      mark();
+      scheduleAuto(AUTO_INTERVAL);
+      return;
+    }
+
+    var trackRect = track.getBoundingClientRect();
+    var nextRect = next.getBoundingClientRect();
+    var from = track.scrollLeft;
+    var to = from + (nextRect.left + nextRect.width / 2)
+      - (trackRect.left + trackRect.width / 2);
+    if (Math.abs(to - from) < 1) {
+      scheduleAuto(AUTO_INTERVAL);
+      return;
+    }
+
+    stopAutoAnimation();
+    track.classList.add('is-animating');
+    var started = performance.now();
+    var duration = 720;
+    function frame(now) {
+      if (!autoRaf) return;
+      var progress = Math.min(1, (now - started) / duration);
+      var eased = progress < 0.5
+        ? 4 * progress * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+      track.scrollLeft = from + (to - from) * eased;
+      mark();
+      if (progress < 1) {
+        autoRaf = window.requestAnimationFrame(frame);
+      } else {
+        track.scrollLeft = to;
+        autoRaf = null;
+        track.classList.remove('is-animating');
+        mark();
+      }
+    }
+    autoRaf = window.requestAnimationFrame(frame);
+    scheduleAuto(AUTO_INTERVAL);
+  }
+
+  var rail = track.closest ? track.closest('[data-rail]') : null;
+  var pauseTarget = rail || track;
+  pauseTarget.addEventListener('pointerdown', pauseAuto, true);
+  pauseTarget.addEventListener('touchstart', pauseAuto,
+    { passive: true, capture: true });
+  pauseTarget.addEventListener('wheel', function (ev) {
+    if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) pauseAuto();
+  }, { passive: true, capture: true });
+  pauseTarget.addEventListener('focusin', pauseAuto);
+  if (rail) {
+    Array.prototype.forEach.call(rail.querySelectorAll('.rail-btn'),
+      function (btn) {
+        btn.addEventListener('click', pauseAuto, true);
+      });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && inView) scheduleAuto(AUTO_INTERVAL);
+  });
+
   centerOn(real[0], true);
   track.classList.add('is-ready');
   mark();
+
+  if ('IntersectionObserver' in window) {
+    var autoObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.3;
+        if (inView && !autoTimer) scheduleAuto(AUTO_INTERVAL);
+      });
+    }, { threshold: [0, 0.3, 0.6] });
+    autoObserver.observe(track);
+  } else {
+    inView = true;
+    scheduleAuto(AUTO_INTERVAL);
+  }
 })();
 
 /* ============================================================
