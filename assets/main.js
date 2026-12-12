@@ -340,11 +340,6 @@ document.addEventListener('touchstart', function () {}, { passive: true });
   catch (e) { return; }
   if (!items.length) return;
 
-  function ymd(d) {
-    return d.getFullYear() + '/' +
-      ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2);
-  }
-
   /* start/end は日時（2026-12-18T00:00:00+09:00）でも日付だけでもよい */
   function parse(v, endOfDay) {
     if (!v) return new Date(NaN);
@@ -360,29 +355,90 @@ document.addEventListener('touchstart', function () {}, { passive: true });
   });
   if (!live.length) return;          /* セール期間外は何も出さない */
 
-  /* 同時期に複数のセールが重なったら全部並べる（Amazon・楽天・Yahoo!） */
-  live.forEach(function (s, i) {
-    if (i > 0) text.appendChild(document.createTextNode('　'));
-    var span = ymd(parse(s.start, false)) + '〜' + ymd(parse(s.end, true));
-    var label = s.name + ' 開催中（' + span + '）' + (s.note ? ' ' + s.note : '');
-    if (s.url) {
-      var a = document.createElement('a');
-      a.href = s.url;
-      a.target = '_blank';
-      a.rel = s.affiliate ? 'nofollow sponsored noopener' : 'noopener';
-      a.textContent = label;
-      text.appendChild(a);
-    } else {
-      text.appendChild(document.createTextNode(label));
+  /* 3モール共通の自作バナーとして出す。公式ロゴやキービジュアルは
+     使わず、モール名・セール名・期間の文字と、モールごとの色の
+     アクセントだけで組む（見た目は style-v2.css の .sale-banner）。
+     同時期に複数のセールが重なったら全部並べる。 */
+  box.classList.add('is-sale-banner');
+  text.classList.add('sale-banners');
+
+  /* セール名からモールを判定し、表示用のモール名とセール名に分ける。
+     例:「楽天スーパーSALE」→ 楽天市場 / スーパーSALE */
+  function mallOf(name) {
+    var n = String(name || '');
+    if (/^Amazon/i.test(n)) {
+      return { key: 'is-amazon', mall: 'Amazon',
+               title: n.replace(/^Amazon[\s　]*/i, '') || n };
     }
-  });
-  /* アフィリエイトリンク（Amazon）を含むときだけ、お知らせではなく
-     広告だと分かる表示に切り替える（ステマ規制の対応）。
-     通常リンクだけの告知は、そのまま「お知らせ」で出す。 */
-  if (live.some(function (s) { return s.affiliate; })) {
-    var lb = box.querySelector('.notice-label');
-    if (lb) lb.textContent = 'PR';
+    if (n.indexOf('楽天') === 0) {
+      return { key: 'is-rakuten', mall: '楽天市場',
+               title: n.replace(/^楽天[\s　]*/, '') || n };
+    }
+    if (/^Yahoo/i.test(n)) {
+      return { key: 'is-yahoo', mall: 'Yahoo!ショッピング',
+               title: n.replace(/^Yahoo!?\s*ショッピング[\s　]*/i, '') || n };
+    }
+    return { key: '', mall: 'SALE', title: n };
   }
+
+  function md(d) {
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日（' +
+      '日月火水木金土'.charAt(d.getDay()) + '）';
+  }
+  function hm(d) {
+    return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  /* 開始が0時ちょうどなら時刻は出さない。終了は23:59なら日付だけ、
+     1:59のような時刻なら「1:59まで」と出す。 */
+  function period(s) {
+    var st = parse(s.start, false);
+    var en = parse(s.end, true);
+    var from = md(st) + (hm(st) === '0:00' ? '' : ' ' + hm(st));
+    var to = md(en) + (hm(en) === '23:59' ? 'まで' : ' ' + hm(en) + 'まで');
+    return from + ' 〜 ' + to;
+  }
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt) e.textContent = txt;
+    return e;
+  }
+
+  live.forEach(function (s) {
+    var m = mallOf(s.name);
+    var banner;
+    if (s.url) {
+      banner = el('a', 'sale-banner ' + m.key);
+      banner.href = s.url;
+      banner.target = '_blank';
+      banner.rel = s.affiliate ? 'nofollow sponsored noopener' : 'noopener';
+    } else {
+      banner = el('div', 'sale-banner ' + m.key);
+    }
+
+    var body = el('span', 'sale-banner-body');
+    var mallRow = el('span', 'sale-banner-mall');
+    mallRow.appendChild(el('span', 'sale-live', '開催中'));
+    mallRow.appendChild(el('span', 'sale-mall-name', m.mall));
+    /* アフィリエイトリンク（Amazon）のバナーには、広告だと分かる
+       よう PR を付ける（ステマ規制の対応）。通常リンクだけの
+       バナーには付けない。 */
+    if (s.affiliate) mallRow.appendChild(el('span', 'sale-pr', 'PR'));
+    body.appendChild(mallRow);
+    body.appendChild(el('span', 'sale-banner-title', m.title));
+    body.appendChild(el('span', 'sale-banner-period',
+      period(s) + (s.note ? '　' + s.note : '')));
+    banner.appendChild(body);
+
+    if (s.url) {
+      var cta = el('span', 'sale-banner-cta');
+      cta.appendChild(el('span', 'sale-banner-cta-text', 'セール会場へ'));
+      cta.appendChild(el('span', 'sale-banner-arrow', '→'));
+      banner.appendChild(cta);
+    }
+    text.appendChild(banner);
+  });
   box.hidden = false;
 })();
 

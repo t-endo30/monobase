@@ -6325,16 +6325,53 @@ body.has-mb-tray{padding-bottom:76px;}
   }
 }
 /* =========================================================================
-   セール告知バナー（2026-12-12）
-   流れる文字はやめ、ヘッダーの下に静かな帯として出す。
-   同時期に複数のセールが重なったら横に並び、スマホでは折り返す。
+   セール告知バナー（2026-12-12 共通自作バナー化）
+   Amazon・楽天・Yahoo!ショッピングで共通の見た目にする。公式ロゴや
+   キービジュアルは使わず、黒地にモール名・セール名・期間の文字を置き、
+   上辺とモール名だけモールの色で示す。グラデーションや影は使わない。
+   同時期に複数のセールが重なったら横に並び、スマホでは縦に積む。
    ========================================================================= */
-.site-notice{padding:8px 0;}
-.site-notice .container{display:flex;align-items:baseline;gap:10px;}
-.site-notice .notice-label{flex:none;margin-right:0;}
-.notice-marquee{overflow:visible;}
-.notice-marquee p{white-space:normal;animation:none;will-change:auto;}
-.notice-marquee a{font-weight:600;color:var(--text);
-  text-decoration:underline;text-underline-offset:3px;
-  text-decoration-color:var(--border);}
-.notice-marquee a:hover{text-decoration-color:currentColor;}
+.site-notice.is-sale-banner{background:transparent;border-bottom:0;
+  padding:14px 0 2px;font-size:15px;line-height:1.5;color:var(--ink);}
+.site-notice.is-sale-banner .container{display:block;}
+.site-notice.is-sale-banner .notice-label{display:none;}
+.site-notice.is-sale-banner .notice-marquee{overflow:visible;}
+#saleText.sale-banners{display:grid;gap:10px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));}
+.sale-banner{--sale-accent:#c8c8c2;position:relative;
+  display:flex;align-items:center;gap:20px;
+  background:var(--ink);color:#fff;
+  padding:15px 20px 16px;border-top:3px solid var(--sale-accent);
+  text-decoration:none;}
+.sale-banner.is-amazon{--sale-accent:#ff9900;}
+.sale-banner.is-rakuten{--sale-accent:#ff5a5a;}
+.sale-banner.is-yahoo{--sale-accent:#ff4d6d;}
+a.sale-banner:hover{background:#1d1d1d;}
+a.sale-banner:focus-visible{outline:2px solid var(--sale-accent);
+  outline-offset:2px;}
+.sale-banner-body{display:block;min-width:0;}
+.sale-banner-mall{display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.14em;
+  color:var(--sale-accent);}
+.sale-live{flex:none;border:1px solid currentColor;
+  padding:0 5px;font-size:10px;line-height:1.7;letter-spacing:.08em;}
+.sale-pr{flex:none;border:1px solid rgba(255,255,255,.4);color:#c9c9c4;
+  padding:0 5px;font-size:10px;line-height:1.7;letter-spacing:.08em;}
+.sale-banner-title{display:block;margin-top:3px;
+  font-size:20px;font-weight:800;line-height:1.35;letter-spacing:.01em;}
+.sale-banner-period{display:block;margin-top:2px;
+  font-size:12.5px;color:#c9c9c4;}
+.sale-banner-cta{flex:none;margin-left:auto;
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,.35);padding:8px 14px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;}
+.sale-banner-arrow{color:var(--sale-accent);font-size:15px;line-height:1;}
+a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
+@media (max-width:640px){
+  .site-notice.is-sale-banner{padding-top:10px;}
+  .sale-banner{gap:12px;padding:13px 16px 14px;}
+  .sale-banner-title{font-size:17px;}
+  .sale-banner-cta{padding:8px 10px;}
+  .sale-banner-cta-text{display:none;}
+  .sale-banner-arrow{font-size:17px;}
+}
