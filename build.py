@@ -571,8 +571,10 @@ def feature_hero(a, p):
     cat, sub = a["category"], a.get("sub", "")
     if a.get("feature_of"):
         cat, _, sub = a["feature_of"].partition("/")
-    label = SUB_LABEL.get((cat, sub)) or CAT_LABEL.get(cat, "")
-    img = CAT_IMAGE.get(cat) or CAT_IMAGE.get("feature", "")
+    # 季節特集などは thumb_label / thumb_photo で分野名と背景写真を
+    # 記事ごとに指定できる（2026-12-12、ギフト特集）。指定が無ければ従来どおり。
+    label = a.get("thumb_label") or SUB_LABEL.get((cat, sub)) or CAT_LABEL.get(cat, "")
+    img = a.get("thumb_photo") or CAT_IMAGE.get(cat) or CAT_IMAGE.get("feature", "")
     bg = f' style="--fh-bg:url(\'{p}{e(img)}\')"' if img else ""
 
     def rich(t):
@@ -6250,7 +6252,8 @@ def main():
             cat, sub = a["category"], a.get("sub", "")
             if a.get("feature_of"):
                 cat, _, sub = a["feature_of"].partition("/")
-            label = SUB_LABEL.get((cat, sub)) or CAT_LABEL.get(cat, "")
+            # 季節特集などは thumb_label で分野名を指定できる（2026-12-12）
+            label = a.get("thumb_label") or SUB_LABEL.get((cat, sub)) or CAT_LABEL.get(cat, "")
             # 特集・まとめは、束ねているカテゴリーのサムネイル画像
             # （site.json の categories[].image）をぼかして背景に敷く
             # （2026-09-29、ユーザー判断）。束ねる先が無い選び方・セール
@@ -6260,7 +6263,11 @@ def main():
             # ガイドだけ紺の地のままだった）。
             bg_photo = ""
             if a["category"] == "feature" or kind_of(a) in ("guide", "roundup"):
-                bg_photo = CAT_IMAGE.get(cat) or CAT_IMAGE.get("feature", "")
+                # 記事ごとの背景写真指定（thumb_photo）があれば優先する。
+                # ファイルが無い場合はカテゴリ画像へ戻す（2026-12-12、季節特集用）。
+                cand = str(a.get("thumb_photo") or "").strip()
+                bg_photo = cand if cand and os.path.isfile(cand) else (
+                    CAT_IMAGE.get(cat) or CAT_IMAGE.get("feature", ""))
             # 特集・選び方は横長サムネイル（B案「写真主役」2026-12-12）
             wide = (a["category"] == "feature"
                     or kind_of(a) in ("guide", "roundup"))
