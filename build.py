@@ -611,6 +611,15 @@ def jp_date(iso):
     except Exception:
         return iso
 
+
+def jp_date_short(iso):
+    """記事タイル下段用に、年を省いた「12月12日」を返す。"""
+    try:
+        _y, m, d = str(iso).split("-")
+        return "%s月%s日" % (int(m), int(d))
+    except Exception:
+        return iso
+
 # ============================================================ 共通パーツ
 def public_url(url):
     """検索エンジンに知らせるURL。ホスティング側の作法に合わせて整える。
@@ -1993,7 +2002,7 @@ def card_data_attrs(a):
             f' data-audience="{" ".join(audience_keys(a))}"')
 
 
-def card_stats(a, reserve_line=False):
+def card_stats(a, reserve_line=False, include_ship=True):
     """一覧のタイルに出す、価格と口コミの短い行（HTML）。
 
        ホームも一覧も「写真＋題名＋一言」の同じ形が延々と続くため、
@@ -2024,7 +2033,7 @@ def card_stats(a, reserve_line=False):
         bits += f'<span class="cs-price">¥{d["p"]:,}</span>'
         # 送料込みのときだけ出す。「送料別」は出さない——別のときは
         # いくら掛かるかが分からず、出しても読者の判断材料にならない。
-        if d.get("s"):
+        if include_ship and d.get("s"):
             bits += '<span class="cs-ship">送料込</span>'
     if d.get("n"):
         star = (f'<span class="cs-star">★{d["r"]:.2f}</span>'
@@ -2088,7 +2097,8 @@ def v2_card(a, p, no=None, flags=""):
     title_flag = ('<span class="card-flags" aria-hidden="true"></span>'
                   if flags == "new" else "")
     title_html = f'<span class="card-title">{v2_title(title)}{title_flag}</span>'
-    stats = card_stats(a, reserve_line=bool(no and a.get("category") == "feature"))
+    stats = card_stats(a, reserve_line=bool(no and a.get("category") == "feature"),
+                       include_ship=bool(no))
     note = f'<span class="card-note">{e(v2_appeal(a))}</span>'
     # FEATURE/RANKINGのカルーセルは、端末幅に依存しないようHTML自体を
     # タイトル→価格・評価→（FEATUREの一言）→バッジの順にする。
@@ -2106,14 +2116,18 @@ def v2_card(a, p, no=None, flags=""):
         return (href + thumb + '<span class="card-flags" aria-hidden="true"></span>'
                 + title_html + feature_stats + feature_note + feature_meta
                 + feature_badges + '</a>')
-    meta = (f'<span class="card-meta">'
-            f'<span class="card-date">{e(jp_date(a.get("date","")))}</span>'
-            # PCでは日付の右側にカテゴリー・確認バッジを置く。
-            f'{badges}'
-            # 閲覧数は GA4 の実数（content/ranking.json）を assets/main.js が入れる。
-            f'<span class="card-views" hidden></span></span>')
+    # B案（2026-12-12採用）: カテゴリー→タイトル3行→説明2行→
+    # 下段の帯（価格・評価・口コミ件数・短い日付）。送料込・
+    # 出典確認済み・VIEWはタイルには出さない。比較・お気に入りは
+    # main.js が下段の帯の右端へ入れる。
+    href = href.replace('class="card"', 'class="card is-b-tile"', 1)
+    cat_label = f'<span class="card-cat-label">{e(cat)}</span>'
+    bottom = (f'<span class="card-bottom">{stats}'
+              f'<span class="card-date">{e(jp_date_short(a.get("date","")))}</span>'
+              f'</span>')
     outer_flag = '' if flags == "new" else '<span class="card-flags" aria-hidden="true"></span>'
-    return (href + thumb + outer_flag + title_html + stats + note + meta + '</a>')
+    return (href + thumb + outer_flag + cat_label + title_html + note
+            + bottom + '</a>')
 
 
 def v2_row(a, p, numbered=None, detail=False, flags="", feature_list=False):
@@ -2127,13 +2141,30 @@ def v2_row(a, p, numbered=None, detail=False, flags="", feature_list=False):
           if numbered else "")
     cat = v2_cat_text(a, detail)
     fl = f' data-flags="{flags}"' if flags else ""
-    stats = "" if feature_list else card_stats(a)
+    stats = "" if feature_list else card_stats(a, include_ship=False)
     note = v2_feature_appeal(a) if feature_list else v2_appeal(a)
     badges = "" if feature_list else (
         f'<span class="card-badges">'
         f'<span class="card-cat-out">&nbsp;{e(cat)}&nbsp;</span>'
         f'{card_proof(a)}</span>')
-    return (f'<a class="row-item" href="{p}articles/{e(a["slug"])}.html" '
+    if feature_list:
+        return (f'<a class="row-item" href="{p}articles/{e(a["slug"])}.html" '
+                f'data-cat="{e(a.get("category",""))}" data-slug="{e(a["slug"])}" '
+                f'data-date="{e(a.get("date",""))}"{card_data_attrs(a)}{fl}>'
+                f'<span class="thumb{tcls}"{tsrc}><img src="{e(src)}" '
+                f'alt="{e(a.get("list_title") or a["title"])}" loading="lazy" decoding="async" '
+                f'onerror="this.onerror=null;this.src=\'{e(fallback)}\';this.closest(\'.thumb\').classList.remove(\'is-shop\')">'
+                f'{no}</span>'
+                f'<span class="card-flags" aria-hidden="true"></span>'
+                f'<span class="row-body">'
+                f'<h3>{v2_title(a["title"])}</h3>'
+                f'<p>{e(note)}</p>'
+                f'<span class="row-meta">'
+                f'<span class="meta">{e(jp_date(a.get("date","")))}</span>'
+                f'</span></span></a>')
+    # B案（2026-12-12採用）: 横型タイルはカテゴリー→タイトル3行→
+    # 説明2行→下段の帯（価格・評価・口コミ件数・短い日付）。
+    return (f'<a class="row-item is-b-tile" href="{p}articles/{e(a["slug"])}.html" '
             f'data-cat="{e(a.get("category",""))}" data-slug="{e(a["slug"])}" '
             f'data-date="{e(a.get("date",""))}"{card_data_attrs(a)}{fl}>'
             f'<span class="thumb{tcls}"{tsrc}><img src="{e(src)}" '
@@ -2142,14 +2173,13 @@ def v2_row(a, p, numbered=None, detail=False, flags="", feature_list=False):
             f'{no}</span>'
             f'<span class="card-flags" aria-hidden="true"></span>'
             f'<span class="row-body">'
+            f'<span class="card-cat-label">{e(cat)}</span>'
             f'<h3>{v2_title(a["title"])}</h3>'
-            f'{stats}'
             f'<p>{e(note)}</p>'
-            f'<span class="row-meta">'
-            f'<span class="meta">{e(jp_date(a.get("date","")))}</span>'
-            f'{badges}'
-            # New / VIEW / 日時は、ホームの横長タイルと同じ末尾行に置く。
-            f'<span class="card-views" hidden></span></span></span></a>')
+            f'</span>'
+            f'<span class="card-bottom">{stats}'
+            f'<span class="card-date">{e(jp_date_short(a.get("date","")))}</span>'
+            f'</span></a>')
 
 
 def v2_rows(items, p, numbered=False, narrow=False, detail=False, flags="", feature_list=False):
