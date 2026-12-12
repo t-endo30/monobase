@@ -96,6 +96,10 @@ function titleHtml(t) {
 
   /* build.py の card_stats() と同じ表示。検索結果も、一覧・ランキング・
      ホームの横長タイルと同じ価格／評価の行にする。 */
+  function jpDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+    return m ? m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日' : String(d || '');
+  }
   function statsHtml(st) {
     st = st || {};
     var cls = 'card-stats' + (st.r ? '' : ' is-no-rating');
@@ -107,7 +111,7 @@ function titleHtml(t) {
     if (st.n) {
       if (st.r) out += '<span class="cs-star">★' + Number(st.r).toFixed(2) + '</span>';
       out += '<span class="cs-rv"><span class="cs-n">' +
-        Number(st.n).toLocaleString('ja-JP') + '件</span></span>';
+        '口コミ' + Number(st.n).toLocaleString('ja-JP') + '件</span></span>';
     }
     return '<span class="' + cls + '">' + out + '</span>';
   }
@@ -126,7 +130,7 @@ function titleHtml(t) {
         ' data-cat="' + esc(item.cat || '') + '" data-slug="' + esc(item.slug || '') +
         '" data-date="' + esc(item.date || '') + '">' +
       '<span class="thumb">' +
-          '<img src="' + esc(thumbUrl(item.thumb)) + '" alt="" loading="lazy" decoding="async">' +
+          '<img src="' + esc(thumbUrl(item.thumb)) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async">' +
         '</span>' +
         '<span class="card-flags" aria-hidden="true"></span>' +
         '<span class="row-body">' +
@@ -138,7 +142,7 @@ function titleHtml(t) {
             (item.proof ? '<span class="card-proof" title="メーカー公式資料・個別商品ページ・レビュー本文を確認済み">&nbsp;出典確認済み&nbsp;</span>' : '') +
           '</span>' +
           '<span class="row-meta"><span class="meta">' +
-            esc(String(item.date || '').slice(0, 10)) +
+            esc(jpDate(item.date)) +
           '</span><span class="card-views" hidden></span></span>' +
         '</span>' +
       '</a>';

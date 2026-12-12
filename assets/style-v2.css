@@ -5504,3 +5504,111 @@ h1,h2,h3,h4,
   line-height:1 !important;
   vertical-align:middle;
 }
+
+/* =========================================================================
+   2026-12-12 レイアウト崩れ修正（実画面540px幅の確認結果への対応）
+   ========================================================================= */
+/* mask-image のぼかしは、一部ブラウザで黒い面として描かれ、
+   FEATURE/RANKINGカルーセル・カテゴリカード・パンくず帯が真っ黒に
+   見えた。ぼかしをやめ、切れていることは横スクロール自体で示す。 */
+.card-grid.is-rank,
+.cat-grid.is-rail,
+.chips.is-scroll,
+.crumb-bar .crumbs,
+.row-list.is-narrow > .row-item:nth-child(6),
+.card-grid > .card:nth-child(6),
+.card-grid.is-rank > .card:nth-child(6),
+.review-rank .card-grid > .card:nth-child(6),
+.cat-grid.is-rail > .cat-cell:nth-child(5),
+.cat-grid.is-rail > .cat-cell:nth-child(6),
+.cat-grid.is-clip > .cat-cell:nth-child(6){
+  -webkit-mask-image:none !important;
+  mask-image:none !important;
+}
+/* 6件目を切って見せる行は、ぼかしの代わりに薄くして続きを示す */
+.row-list.is-narrow > .row-item:nth-child(6),
+.card-grid > .card:nth-child(6),
+.cat-grid.is-rail > .cat-cell:nth-child(5),
+.cat-grid.is-rail > .cat-cell:nth-child(6),
+.cat-grid.is-clip > .cat-cell:nth-child(6){opacity:.45;}
+
+/* カードの黒い斜め面は、狭い画面では出さない
+   （hover を持つと申告するブラウザでも黒い面が残らないように） */
+@media (max-width:860px){
+  .card::before,.card::after,
+  .row-item::before,.row-item::after,
+  .cat-cell::before,.cat-cell::after{display:none !important;}
+
+  /* パンくず帯は固定をやめる。スクロール時に本文上部を隠さない。
+     地と文字色も明示して、黒い帯に見えないようにする */
+  .crumb-bar{
+    position:static;
+    background:var(--bg-2);
+    color:var(--muted);
+  }
+  .crumb-bar .crumbs{color:var(--muted);}
+
+  /* シェアの浮動ボタンは狭い画面では出さない
+     （価格・目次・本文・フッターの文字に重なるため。
+       記事末尾のシェア行で共有できる） */
+  .fab{display:none !important;}
+
+  /* ヒーロー見出しの右寄せをやめ、右端に張り付かせない */
+  .hero-title{transform:none;font-size:clamp(22px,7.4vw,36px);}
+  .hero-sub,.hero-rule,.hero-desc{transform:none;}
+  /* 特長・統計の文字は折り返さず1行に収める */
+  .hero-point .h3{white-space:nowrap;font-size:9.5px;}
+  .hst-label{white-space:nowrap;font-size:9px;}
+  .hst-val{white-space:nowrap;}
+  .hero-stat b{font-size:14px;}
+}
+
+/* 記事カードの日付行: 札を潰さず、入らなければ次の行へ送る。
+   カテゴリ札の楕円化・「出典確認済み」とVIEWの重なりを防ぐ */
+.card:not(.is-rank) > .card-meta,
+.row-item .row-meta{
+  flex-wrap:wrap;
+  row-gap:4px;
+}
+.card:not(.is-rank) > .card-meta > .card-badges,
+.row-item .row-meta > .card-badges{
+  flex:0 0 auto;
+}
+.card-cat-out,.card-proof{
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+.card:not(.is-rank) > .card-meta > .card-views,
+.row-item .row-meta > .card-views{
+  flex:0 0 auto;
+  margin-left:auto;
+}
+/* カルーセル内でも札を潰さない */
+.card-grid.is-rank > .card .card-badges{flex-wrap:wrap;row-gap:4px;}
+
+/* New/Hot札はタイトル文字に重ねず、写真の左上に置く。
+   順位番号があるタイルには札自体が出ない（main.js） */
+.card > .card-flags,
+.row-item > .card-flags{
+  top:8px;left:8px;right:auto;
+}
+@media (max-width:860px){
+  .card > .card-flags{top:16px;left:16px;right:auto;}
+  .row-item > .card-flags{top:16px;left:16px;right:auto;}
+}
+/* タイトル内に入れた札（新着）は文字の流れの中に置き、重ねない */
+.card-title > .card-flags{
+  position:static;
+  display:inline-flex;
+  vertical-align:middle;
+  margin-left:6px;
+}
+
+/* 評価の数字と「/ 5.0」は割らない */
+.rating-score-wrap{
+  display:inline-flex;
+  align-items:baseline;
+  gap:6px;
+  white-space:nowrap;
+  flex:0 0 auto;
+}

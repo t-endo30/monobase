@@ -44,19 +44,23 @@ function cardHtml(a) {
     ' data-cat="' + esc(a.k) + '" data-slug="' + esc(a.s) + '"' +
     ' data-date="' + esc(a.d) + '">' +
     '<span class="card-thumb' + tcls + '"' + tattr + '>' +
-      '<img src="' + esc(a.th) + '" alt="" loading="lazy"></span>' +
+      '<img src="' + esc(a.th) + '" alt="' + esc(a.t) + '" loading="lazy" decoding="async"></span>' +
     '<span class="card-flags" aria-hidden="true"></span>' +
     '<span class="card-title">' + titleHtml(a.t) + '</span>' +
     statsHtml(a.st) +
     '<span class="card-note">' + esc(a.x) + '</span>' +
     '<span class="card-meta">' +
-      '<span class="card-date">' + esc(a.d) + '</span>' +
+      '<span class="card-date">' + esc(jpDate(a.d)) + '</span>' +
       '<span class="card-badges">' +
         '<span class="card-cat-out">&nbsp;' + esc(a.c) + '&nbsp;</span>' +
         (a.proof ? '<span class="card-proof" title="メーカー公式資料・個別商品ページ・レビュー本文を確認済み">&nbsp;出典確認済み&nbsp;</span>' : '') +
       '</span>' +
       '<span class="card-views" hidden></span></span>' +
     '</a>';
+}
+function jpDate(d) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+  return m ? m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日' : String(d || '');
 }
 function statsHtml(d) {
   var b = '';
@@ -69,7 +73,7 @@ function statsHtml(d) {
   if (d.n) {
     var star = d.r ? '<span class="cs-star">★' + Number(d.r).toFixed(2) + '</span>' : '';
     b += '<span class="cs-rv">' + star +
-         '<span class="cs-n">' + Number(d.n).toLocaleString('en-US') + '件</span></span>';
+         '<span class="cs-n">口コミ' + Number(d.n).toLocaleString('en-US') + '件</span></span>';
   }
   return '<span class="' + cls + '">' + b + '</span>';
 }
@@ -665,7 +669,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
           '<span class="thumb' + (it.shop ? ' is-shop' : '') + '"' +
               (it.shop ? ' data-shop="' + esc(it.shop) + '"' : '') +
               (it.asin ? ' data-asin="' + esc(it.asin) + '"' : '') + '>' +
-            '<img src="' + esc(it.thumb) + '" alt="" loading="lazy" decoding="async">' +
+            '<img src="' + esc(it.thumb) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async">' +
             '<span class="row-no is-n' + (i + 1) + '">' + no + '</span>' +
           '</span>' +
           '<span class="card-flags" aria-hidden="true"></span>' +
@@ -676,7 +680,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
             statsHtml(it.st) +
             '<p>' + esc(it.excerpt || '') + '</p>' +
             '<span class="row-meta">' +
-              '<span class="meta">' + esc(d) + '</span>' +
+              '<span class="meta">' + esc(jpDate(d)) + '</span>' +
               '<span class="card-badges">' +
                 '<span class="card-cat-out">&nbsp;' + esc(it.cat || '') + '&nbsp;</span>' +
                 (it.proof ? '<span class="card-proof" title="メーカー公式資料・個別商品ページ・レビュー本文を確認済み">&nbsp;出典確認済み&nbsp;</span>' : '') +

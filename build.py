@@ -707,11 +707,9 @@ def promo_card(ad, label):
          分野の位置  … 「PR」（広告であることを必ず示す）
          見出しの位置… 案件名
        バナーのコードには手を触れず、そのまま写真の位置に入れる。"""
-    date = e(str(ad.get("date") or ""))
     title = e(promo_title(ad))
     return (f'<span class="card-thumb">{ad["html"]}</span>'
             f'<span class="card-meta">'
-            f'<span class="card-date">{date}</span>'
             f'<span class="card-cat">{label}</span></span>'
             f'<span class="card-title">{title}</span>'
             # 関連記事のタイルには、この下に一言（.card-note）が2行ぶん入る。
@@ -727,12 +725,10 @@ def promo_row(ad, label):
        記事の行にある札（New の .card-flags、順位の .row-no）は入れない。
        広告に「New」や順位が付くと、記事の並びと見分けが付かなくなるため。
        PR の表示は残す（広告であることは必ず示す：規約）。"""
-    date = e(str(ad.get("date") or ""))
     title = e(promo_title(ad))
     return (f'<span class="thumb">{ad["html"]}</span>'
             f'<span class="row-body">'
             f'<span class="row-meta">'
-            f'<span class="meta">{date}</span>'
             f'<span class="row-cat">{label}</span></span>'
             f'<h3>{title}</h3>'
             # 記事の行には見出しの下に一言（<p>）が入る。広告には出す文が
@@ -1969,7 +1965,7 @@ def card_stats(a, reserve_line=False):
         star = (f'<span class="cs-star">★{d["r"]:.2f}</span>'
                 if d.get("r") else "")
         bits += (f'<span class="cs-rv">{star}'
-                 f'<span class="cs-n">{d["n"]:,}件</span></span>')
+                 f'<span class="cs-n">口コミ{d["n"]:,}件</span></span>')
     # 中身が空でも枠は必ず出す。スマホの一覧は写真の右に
     # 「日付／見出し／価格／一言」を積む組み方なので、価格のある記事だけ
     # 1行ぶん背が高くなると、タイルの高さがばらばらに見える
@@ -2040,7 +2036,7 @@ def v2_card(a, p, no=None, flags=""):
         return (href + thumb + '<span class="card-flags" aria-hidden="true"></span>'
                 + title_html + feature_stats + feature_note + feature_badges + '</a>')
     meta = (f'<span class="card-meta">'
-            f'<span class="card-date">{e(a.get("date",""))}</span>'
+            f'<span class="card-date">{e(jp_date(a.get("date","")))}</span>'
             # PCでは日付の右側にカテゴリー・確認バッジを置く。
             f'{badges}'
             # 閲覧数は GA4 の実数（content/ranking.json）を assets/main.js が入れる。
@@ -2079,7 +2075,7 @@ def v2_row(a, p, numbered=None, detail=False, flags="", feature_list=False):
             f'{stats}'
             f'<p>{e(note)}</p>'
             f'<span class="row-meta">'
-            f'<span class="meta">{e(a.get("date",""))}</span>'
+            f'<span class="meta">{e(jp_date(a.get("date","")))}</span>'
             f'{badges}'
             # New / VIEW / 日時は、ホームの横長タイルと同じ末尾行に置く。
             f'<span class="card-views" hidden></span></span></span></a>')
@@ -2102,16 +2098,15 @@ def v2_cat_image(c, p):
        まだ決めていないカテゴリーは、そのカテゴリーの最新記事の写真で代用する。"""
     src = (c.get("image") or "").strip()
     if src:
-        # alt は空のまま: 直後にカテゴリー名の文字があり、代用写真は
-        # カテゴリーそのものではなく最新記事の商品写真のため、
-        # カテゴリー名を alt にすると画像内容と食い違う（装飾扱い）。
-        return f'<img src="{p}{e(src)}" alt="" loading="lazy" decoding="async">'
+        return (f'<img src="{p}{e(src)}" alt="{e(c["label"])}カテゴリーのイメージ" '
+                f'loading="lazy" decoding="async">')
     # 代用に使うのは、モールの実物写真だけ。AIの絵はここでも使わない
     # （分野の顔として、実在しない商品の絵が出てしまう）。
     for a in PUBLISHED:
         if a.get("category") == c["key"] and shop_thumb(a)[0]:
-            return (f'<img src="{e(shop_thumb(a)[0])}" alt="" loading="lazy" decoding="async" '
-                    f'referrerpolicy="no-referrer">')
+            return (f'<img src="{e(shop_thumb(a)[0])}" '
+                    f'alt="{e(a.get("list_title") or a["title"])}" '
+                    f'loading="lazy" decoding="async" referrerpolicy="no-referrer">')
     # 写真も記事もまだ無いカテゴリー。空のままだと、写真の並びの中で
     # そこだけ穴が開いて見えるので、ドット絵のアイコンを大きく出しておく。
     # 記事が1本できれば、その写真に自動で入れ替わる。
@@ -3558,8 +3553,8 @@ def render_article(a):
             rating = f'''          <div class="rating-row">
             <span class="rate-own">{OWN_RATING_LABEL}</span>
             <span class="stars">{stars(sc)}</span>
-            <span class="rating-score">{sc}</span>
-            <span class="rating-label">/ 5.0（{e(a["rating"].get("breakdown",""))}）</span>
+            <span class="rating-score-wrap"><span class="rating-score">{sc}</span>
+            <span class="rating-label">/ 5.0（{e(a["rating"].get("breakdown",""))}）</span></span>
           </div>
 '''
         gb = ""
@@ -4319,9 +4314,8 @@ def cat_finder(p):
         newest = max(items, key=lambda a: a.get("updated") or a.get("date") or "")
         src, _ = visual_path(newest, p)
         rows += (f'          <a class="cf-tile" href="{p}category-{c["key"]}.html">\n'
-                 # alt は空のまま（v2_cat_image と同じ理由: 画像は最新記事の
-                 # もので、直後にカテゴリー名の文字がある装飾扱い）。
-                 f'            <span class="cf-thumb"><img src="{e(src)}" alt="" '
+                 f'            <span class="cf-thumb"><img src="{e(src)}" '
+                 f'alt="{e(newest.get("list_title") or newest["title"])}" '
                  f'loading="lazy" decoding="async" width="1200" height="430"></span>\n'
                  f'            <span class="cf-body">\n'
                  f'              <span class="cf-label">{icon(c["key"])}{e(c["label"])}</span>\n'
@@ -4362,12 +4356,12 @@ POLICY = [
 # 記事の価格（review_stats）は1,500〜120,000円に収まるので、その範囲を
 # 6つに割る。境目は「読者が予算を口にするときの言い方」に寄せてある。
 BUDGET_BANDS = [
-    (0, 3000, "〜3,000円"),
-    (3000, 5000, "3,000〜5,000円"),
-    (5000, 10000, "5,000〜1万円"),
-    (10000, 20000, "1〜2万円"),
-    (20000, 50000, "2〜5万円"),
-    (50000, 0, "5万円〜"),
+    (0, 3000, "〜¥3,000"),
+    (3000, 5000, "¥3,000〜¥5,000"),
+    (5000, 10000, "¥5,000〜¥10,000"),
+    (10000, 20000, "¥10,000〜¥20,000"),
+    (20000, 50000, "¥20,000〜¥50,000"),
+    (50000, 0, "¥50,000〜"),
 ]
 
 # カテゴリー・サブ区分向けの予算枠は、母数がホーム（全記事）よりずっと
