@@ -6140,3 +6140,59 @@ body.has-mb-tray{padding-bottom:76px;}
   .hero-points{margin-top:6px;}
   .hero-point{min-height:0;padding:7px 2px;}
 }
+
+/* =========================================================================
+   2026-12-12 特集サムネイルB案「写真主役」＋FEATUREカルーセル
+   サムネイルは横長16:9（tools/make_visual.py の wide 版）。
+   カルーセルは中央1枚＋左右見切れ（デスクトップ中央約72%、
+   スマホ約80%）。左右のカードは少し薄くする（中央判定は main.js）。
+   ========================================================================= */
+.card-grid.is-feat-carousel{
+  display:flex;flex-direction:row;gap:24px;
+  overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;-ms-overflow-style:none;
+  -webkit-mask-image:none;mask-image:none;
+  /* 中央カード72%の両側に14%ずつ残し、前後を見切れさせる */
+  padding:6px 14% 14px;
+  box-sizing:border-box;
+}
+.card-grid.is-feat-carousel::-webkit-scrollbar{display:none;}
+.card-grid.is-feat-carousel.is-dragging{scroll-snap-type:none;}
+.card-grid.is-feat-carousel.is-animating{scroll-snap-type:none;}
+.card-grid.is-feat-carousel::after{content:none;}
+.card-grid.is-feat-carousel > .card{
+  flex:0 0 72%;scroll-snap-align:center;
+  display:flex !important;flex-direction:column;
+  max-height:none;overflow:visible;pointer-events:auto;
+  -webkit-mask-image:none;mask-image:none;
+  transition:opacity .3s ease;
+}
+.card-grid.is-feat-carousel.is-ready > .card{opacity:.55;}
+.card-grid.is-feat-carousel.is-ready > .card.is-center{opacity:1;}
+.card-grid.is-feat-carousel > .card .card-thumb{
+  aspect-ratio:16/9;width:100%;
+}
+.card-grid.is-feat-carousel > .card .card-thumb img{
+  width:100%;height:100%;object-fit:cover;
+}
+@media (max-width:860px){
+  .card-grid.is-feat-carousel{gap:16px;padding:6px 10% 12px;}
+  .card-grid.is-feat-carousel > .card{flex-basis:80%;}
+}
+
+/* 特集一覧（category-feature 等）のサムネイルも横長16:9にそろえる */
+.row-list.is-feature-list .row-item{
+  grid-template-columns:minmax(300px,44%) minmax(0,1fr);
+}
+.row-list.is-feature-list .row-item .thumb{
+  aspect-ratio:16/9;align-self:start;width:100%;
+}
+.row-list.is-feature-list .row-item .thumb img{
+  width:100%;height:100%;object-fit:cover;
+}
+@media (max-width:860px){
+  .row-list.is-feature-list .row-item{
+    grid-template-columns:minmax(0,1fr);gap:12px;
+  }
+}

@@ -4874,17 +4874,33 @@ def build_index():
     # ヒーローの次に特集を置く。特集は「今週読む入口」として先に見せ、
     # その後に個別商品の新着を続けると、カードの羅列に見えにくい。
     feats = [a for a in PUBLISHED if a.get("category") == "feature"
-             or kind_of(a) in ("guide", "roundup")][:4]
+             or kind_of(a) in ("guide", "roundup")][:8]
     main_html = ""
     if feats:
+        # 中央1枚＋左右見切れのカルーセル（2026-12-12、B案採用）。
+        # 最初から左右に前後が見えるよう、末尾と先頭の複製を両端に置く
+        # （複製は読み上げ・タブ移動の対象から外す。循環は main.js）。
+        def feat_card(a, clone=False):
+            html = v2_card(a, p, flags="feature")
+            if clone:
+                html = html.replace(
+                    'class="card"',
+                    'class="card is-clone" aria-hidden="true" tabindex="-1"', 1)
+            return html
+        feat_cards = ""
+        if len(feats) > 1:
+            feat_cards += feat_card(feats[-1], clone=True)
+        feat_cards += "".join(feat_card(a) for a in feats)
+        if len(feats) > 1:
+            feat_cards += feat_card(feats[0], clone=True)
         main_html += v2_section(
             v2_sec_head("FEATURE", "編集部の特集",
                         cls="has-feat-ad has-side-ad")
             + '      <div class="card-rail" data-rail>\n'
             + '        <button type="button" class="rail-btn is-prev" '
             'aria-label="前の特集" hidden><span aria-hidden="true"></span></button>\n'
-            + '        <div class="card-grid is-feature is-rank is-home-feature">'
-            + "".join(v2_card(a, p, flags="feature") for a in feats) + "</div>\n"
+            + '        <div class="card-grid is-feature is-rank is-home-feature is-feat-carousel">'
+            + feat_cards + "</div>\n"
             + '        <button type="button" class="rail-btn is-next" '
             'aria-label="次の特集" hidden><span aria-hidden="true"></span></button>\n'
             + '      </div>\n'
@@ -6228,10 +6244,13 @@ def main():
             bg_photo = ""
             if a["category"] == "feature" or kind_of(a) in ("guide", "roundup"):
                 bg_photo = CAT_IMAGE.get(cat) or CAT_IMAGE.get("feature", "")
+            # 特集・選び方は横長サムネイル（B案「写真主役」2026-12-12）
+            wide = (a["category"] == "feature"
+                    or kind_of(a) in ("guide", "roundup"))
             path = make_visual(a["slug"], a.get("title") or a.get("list_title"),
                                a["category"], label, "MONOBASE", auto_dir,
                                kind_label=KIND_LABEL.get(kind_of(a), ""),
-                               bg_photo=bg_photo)
+                               bg_photo=bg_photo, wide=wide)
             auto_version(a["slug"], path)
             made += 1
     keep_svg = {a["slug"] + ".svg" for a in PUBLISHED if not shop_thumb(a)[0]}

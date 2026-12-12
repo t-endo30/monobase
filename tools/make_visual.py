@@ -128,7 +128,7 @@ def break_cost(s, i):
     return 3.0
 
 
-def layout(text, max_lines, fs_max, fs_min, line_h, max_h):
+def layout(text, max_lines, fs_max, fs_min, line_h, max_h, text_w=None):
     """題名を max_lines 行までに折り、行の並びと文字サイズを返す。
        行ごとの幅がそろい、かつ語の切れ目で折れる並びを選ぶ。"""
     s = " ".join(str(text or "").split())
@@ -148,7 +148,7 @@ def layout(text, max_lines, fs_max, fs_min, line_h, max_h):
         if any(not l for l in lines):
             return
         maxw = max(width(l) for l in lines)
-        fs = min(fs_max, TEXT_W / maxw, max_h / (len(lines) * line_h))
+        fs = min(fs_max, (text_w or TEXT_W) / maxw, max_h / (len(lines) * line_h))
         # 大きく読めることを最優先に、変な位置での改行と行数の多さを減点する
         score = fs - pen * 15 - (len(lines) - 1) * 6
         if best is None or score > best[0]:
@@ -167,7 +167,7 @@ def layout(text, max_lines, fs_max, fs_min, line_h, max_h):
     if fs < fs_min:
         # 入りきらない。最小の大きさで収まるところまで削って「…」を付ける
         fs = fs_min
-        cap = TEXT_W / fs
+        cap = (text_w or TEXT_W) / fs
         out = []
         for l in lines:
             if width(l) > cap:
@@ -219,11 +219,115 @@ def photo_layer(path, dark):
     return defs, layer
 
 
+
+# ---------------------------------------------------------------- 横長版（B案「写真主役」）
+WIDE_W, WIDE_H = 1600, 900
+
+
+def _photo_data(path):
+    ext = os.path.splitext(path)[1].lower().lstrip(".")
+    mime = {"jpg": "jpeg", "jpeg": "jpeg", "png": "png", "webp": "webp"}.get(ext)
+    if not mime or not os.path.isfile(path):
+        return ""
+    with open(path, "rb") as f:
+        return f"data:image/{mime};base64," + base64.b64encode(f.read()).decode("ascii")
+
+
+def build_wide(slug, title, category, cat_label, site_name, out_dir,
+               kind_label="", bg_photo=""):
+    """特集サムネイル横長版（2026-12-12、ユーザー選択 B案「写真主役」）。
+
+    写真を全面に大きく見せ、下部だけ暗転させてタイトルを置く雑誌カバー風。
+    写真が明るい場合でも白文字が読めるよう、下部の暗転は下端で
+    ほぼ黒（不透明度 .93）まで強くし、上部の札まわりにも薄い暗転を敷く。
+    写真が無い場合はカテゴリーの濃い地色で同じ配置にする。"""
+    dark, light = CAT_BG.get(category, DEFAULT_BG)
+    raw = " ".join(str(title or "").split())
+    main, _, sub = raw.partition("｜")
+    main, sub = main.strip() or raw, sub.strip()
+    # タイトルは最大2行。横幅いっぱい（左右72px余白）に収める。
+    # 主題が1行に収まり補足が短ければ、補足を2行目に置いてB案の
+    # 2行タイトルにそろえる（補足が長い特集は主題だけで折る）。
+    lines, fs = layout(main, 2, 104, 56, 1.3, 300, text_w=WIDE_W - 144)
+    # 1行でも十分大きく読める主題は、語の途中で折らず1行に置く
+    fs1 = min(104, (WIDE_W - 144) / width(main)) if width(main) else 104
+    if len(lines) > 1 and fs1 >= 84:
+        lines, fs = [main], fs1
+    if len(lines) == 1 and sub and len(sub) <= 18:
+        fs2 = min(104, (WIDE_W - 144) / max(width(main), width(sub)))
+        if fs2 >= 68:
+            lines, fs = [main, sub], fs2
+    lh = fs * 1.3
+    label = kind_label or "特集"
+    cat_text = f"{label} ｜ {cat_label}" if cat_label else label
+
+    parts = []
+    # 上部: FEATURE（左・細線付き）と MONOBASE（右）
+    parts.append(f'<text x="72" y="92" font-family="{FAM}" font-size="34" '
+                 f'font-weight="800" letter-spacing="3" fill="{WHITE}" '
+                 f'fill-opacity=".95">FEATURE</text>')
+    parts.append(f'<rect x="72" y="110" width="150" height="3" fill="{WHITE}" fill-opacity=".8"/>')
+    parts.append(f'<text x="{WIDE_W - 72}" y="92" text-anchor="end" font-family="{FAM}" '
+                 f'font-size="34" font-weight="800" letter-spacing="3" fill="{WHITE}" '
+                 f'fill-opacity=".85">{esc(site_name or "MONOBASE")}</text>')
+    # 下部: 特集｜分野名（黄色）とタイトル（白・左寄せ）
+    title_top = WIDE_H - 72 - lh * len(lines)
+    parts.append(f'<text x="72" y="{title_top - 26:.0f}" font-family="{FAM}" font-size="38" '
+                 f'font-weight="800" fill="{ACCENT}">{esc(cat_text)}</text>')
+    y = title_top + fs * 0.92
+    for l in lines:
+        parts.append(f'<text x="72" y="{y:.0f}" font-family="{FAM}" font-size="{fs:.0f}" '
+                     f'font-weight="800" fill="{WHITE}" '
+                     f'letter-spacing="{-fs * 0.02:.1f}">{esc(l)}</text>')
+        y += lh
+    body = "\n  ".join(parts)
+
+    photo = _photo_data(bg_photo) if bg_photo else ""
+    if photo:
+        bg_layer = (f'<image href="{photo}" x="0" y="0" width="{WIDE_W}" '
+                    f'height="{WIDE_H}" preserveAspectRatio="xMidYMid slice"/>')
+    else:
+        bg_layer = f'<rect width="{WIDE_W}" height="{WIDE_H}" fill="url(#bg)"/>'
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDE_W}" height="{WIDE_H}" viewBox="0 0 {WIDE_W} {WIDE_H}" role="img" aria-label="{esc(raw)}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{light}"/>
+      <stop offset="100%" stop-color="{dark}"/>
+    </linearGradient>
+    <linearGradient id="shade-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#08080A" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#08080A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shade-bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#08080A" stop-opacity="0"/>
+      <stop offset="34%" stop-color="#08080A" stop-opacity=".38"/>
+      <stop offset="62%" stop-color="#08080A" stop-opacity=".72"/>
+      <stop offset="84%" stop-color="#08080A" stop-opacity=".88"/>
+      <stop offset="100%" stop-color="#08080A" stop-opacity=".93"/>
+    </linearGradient>
+  </defs>
+  {bg_layer}
+  <rect width="{WIDE_W}" height="220" fill="url(#shade-top)"/>
+  <rect y="{WIDE_H * 0.36:.0f}" width="{WIDE_W}" height="{WIDE_H * 0.64:.0f}" fill="url(#shade-bottom)"/>
+  {body}
+</svg>
+'''
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, slug + ".svg")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(svg)
+    return path
+
+
 def build(slug, title, category, cat_label, site_name, out_dir, kind_label="",
-          bg_photo=""):
+          bg_photo="", wide=False):
     """kind_label は「特集」「レビュー」などの札。cat_label は札の横に出す
        分野名（サブ区分があればそちら）。bg_photo を渡すと、地色の代わりに
-       その写真をぼかして敷く（photo_layer）。"""
+       その写真をぼかして敷く（photo_layer）。
+       wide=True は特集用の横長版（B案「写真主役」、build_wide）。"""
+    if wide:
+        return build_wide(slug, title, category, cat_label, site_name,
+                          out_dir, kind_label=kind_label, bg_photo=bg_photo)
     dark, light = CAT_BG.get(category, DEFAULT_BG)
     raw = " ".join(str(title or "").split())
     main, _, sub = raw.partition("｜")
