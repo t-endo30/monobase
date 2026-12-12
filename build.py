@@ -2424,15 +2424,19 @@ def v2_hero(p):
 
 def v2_page_head(title, crumbs=None, lead="", count=None, extra="",
                  count_unit="ARTICLES"):
-    """下層ページの見出し。タイトルと説明を表示領域の中央にそろえる。
-       パンくずはヘッダー直下の帯（v2_crumb_bar）が出すので、ここでは書かない。"""
+    """下層ページの見出し（2026-12-13圧縮）。
+       件数はタイトルと同じ行の右寄せにし、従来の「14 ARTICLES」の
+       独立行は廃止した。パンくずはヘッダー直下の帯（v2_crumb_bar）が
+       出すので、ここでは書かない。"""
     cr = ""
     ld = f'<p class="lead">{e(lead)}</p>\n    ' if lead else ""
-    ct = f'<p class="count">{count} {count_unit}</p>\n    ' if count is not None else ""
+    unit = "カテゴリー" if count_unit == "CATEGORIES" else "件"
+    ct = (f'<span class="count" data-page-count>{count}{unit}</span>'
+          if count is not None else "")
     return f'''  <div class="page-head">
     <div class="container">
-      {cr}<h1>{e(title)}</h1>
-      {ld}{ct}{extra}
+      {cr}<div class="page-head-title"><h1>{e(title)}</h1>{ct}</div>
+      {ld}{extra}
     </div>
   </div>
 '''
@@ -5305,8 +5309,9 @@ def v2_sub_nav(c, p, current_sub=""):
         items.append(f'<a class="sub-chip{on}" '
                      f'href="{p}category-{c["key"]}-{sc["key"]}.html">'
                      f'{e(sc["label"])}<span class="n">{n}</span></a>')
-    return ('<div class="sub-nav"><span class="sub-nav-label">絞り込み</span>'
-            f'<div class="sub-chips">{"".join(items)}</div></div>')
+    # 開閉ボタンとパネルの器は v2_list_controls が付ける（2026-12-13圧縮）。
+    # ここでは選択肢（サブ区分の札）だけを返す。
+    return f'<div class="sub-chips">{"".join(items)}</div>'
 
 
 # 一覧の区画の余白。下を80pxも取ると、すぐ下に続くAmazonの案内との間が
@@ -5328,8 +5333,9 @@ def v2_list_tools(items):
     aud = (f'<label class="lt-field"><span>向いている人</span>'
            f'<select data-lt-audience><option value="">すべて</option>'
            f'{aud_opts}</select></label>') if present else ""
+    # 開閉ボタンとパネルの器は v2_list_controls が付ける（2026-12-13圧縮）。
+    # 件数はページタイトル行の右寄せ表示をJSが更新するので、ここには出さない。
     return (
-        '<div class="list-tools" data-list-tools>'
         '<label class="lt-field"><span>並び替え</span>'
         '<select data-lt-sort>'
         '<option value="new">新しい順</option>'
@@ -5340,9 +5346,33 @@ def v2_list_tools(items):
         '</select></label>'
         + aud
         + '<label class="lt-check"><input type="checkbox" data-lt-cons>'
-          '<span>デメリット記載あり</span></label>'
-        f'<span class="lt-count" data-lt-count>{len(items)}件</span>'
-        '</div>\n')
+          '<span>デメリット記載あり</span></label>')
+
+
+def v2_list_controls(filter_html="", sort_html=""):
+    """一覧上部の「絞り込み」「並び替え」開閉ボタン（2026-12-13圧縮）。
+
+    普段はボタン2つだけを横並びで出し、押した側の選択肢を下に開く。
+    開いているボタンは黒地で示す（assets/main.js が is-on を付ける）。
+    JSが無ければ選択肢を出したままにする（noscript の上書き）。"""
+    if not filter_html and not sort_html:
+        return ""
+    btns, panels = "", ""
+    if filter_html:
+        btns += ('<button type="button" class="list-toggle" data-list-toggle '
+                 'aria-expanded="false" aria-controls="list-filter-panel">'
+                 '絞り込み<span class="lt-arrow" aria-hidden="true"></span></button>')
+        panels += (f'<div class="list-panel" id="list-filter-panel" hidden>'
+                   f'<p class="list-panel-label">絞り込み</p>{filter_html}</div>')
+    if sort_html:
+        btns += ('<button type="button" class="list-toggle" data-list-toggle '
+                 'aria-expanded="false" aria-controls="list-sort-panel">'
+                 '並び替え<span class="lt-arrow" aria-hidden="true"></span></button>')
+        panels += (f'<div class="list-panel list-tools" id="list-sort-panel" '
+                   f'data-list-tools hidden>{sort_html}</div>')
+    return ('<div class="list-controls">' + btns + panels +
+            '<noscript><style>.list-panel[hidden]{display:block}</style></noscript>'
+            '</div>\n')
 
 
 def build_compare():
@@ -5422,7 +5452,8 @@ def build_category(c):
     body = v2_page_head(c["label"] + "の記事",
                         crumbs=[("ホーム", f"{p}index.html"), (c["label"], None)],
                         lead=c["lead"], count=len(items),
-                        extra=v2_sub_nav(c, p))
+                        extra=v2_list_controls(v2_sub_nav(c, p),
+                                               v2_list_tools(items)))
     # 予算で探す枠。ホームは全記事対象だが、ここはこのカテゴリーの記事
     # だけに絞る。「このカテゴリーの中で、自分の予算で買える物」を
     # 探す入口が無かった（絞り込みは絞り込み＝サブ区分しか無かった）。
@@ -5438,9 +5469,10 @@ def build_category(c):
     # 謎の隙間」に見えていた（2026-09-30、ユーザー指摘）。
     all_head = v2_sec_head("ALL", "すべての記事") if budget else ""
     all_note = ('<p class="all-note">このカテゴリーの記事をすべて'
-                '並べています。並び替え・絞り込みもこちらでできます。</p>\n'
+                '並べています。並び替え・絞り込みはページ上部のボタンから'
+                'できます。</p>\n'
                 if budget else "")
-    body += v2_section(all_head + all_note + v2_list_tools(items)
+    body += v2_section(all_head + all_note
                        + v2_rows(items, p, detail=True,
                                  feature_list=c["key"] == "feature")
                        + promo_row_slot(),
@@ -5486,7 +5518,8 @@ def build_subcategory(c, sc):
                                 (sc["label"], None)],
                         lead=f'{c["label"]}のうち、{sc["label"]}に分類した記事です。',
                         count=len(items),
-                        extra=v2_sub_nav(c, p, sc["key"]))
+                        extra=v2_list_controls(v2_sub_nav(c, p, sc["key"]),
+                                               v2_list_tools(items)))
     budget = v2_budget(items, p, min_priced=BUDGET_MIN_PRICED_SCOPED,
                        min_band=BUDGET_MIN_BAND_SCOPED)
     if budget:
@@ -5494,9 +5527,10 @@ def build_subcategory(c, sc):
                            cls="is-budget-section")
     all_head = v2_sec_head("ALL", "すべての記事") if budget else ""   # build_category と同じ
     all_note = ('<p class="all-note">この区分の記事をすべて'
-                '並べています。並び替え・絞り込みもこちらでできます。</p>\n'
+                '並べています。並び替え・絞り込みはページ上部のボタンから'
+                'できます。</p>\n'
                 if budget else "")
-    body += v2_section(all_head + all_note + v2_list_tools(items)
+    body += v2_section(all_head + all_note
                        + v2_rows(items, p,
                                  feature_list=c["key"] == "feature"),
                        style="padding:40px 0 80px", cls="is-all-section")
@@ -5543,8 +5577,9 @@ def build_new():
          if a.get("date", "") >= cutoff and not is_feature_article(a)],
         key=lambda a: a.get("date", ""), reverse=True)
     body = v2_page_head("新着記事",
-                        lead="掲載から1週間以内の記事を、新しい順に並べています。", count=len(items))
-    body += v2_section(v2_list_tools(items) + v2_rows(items, p, flags="new") + promo_row_slot(),
+                        lead="掲載から1週間以内の記事を、新しい順に並べています。", count=len(items),
+                        extra=v2_list_controls("", v2_list_tools(items)))
+    body += v2_section(v2_rows(items, p, flags="new") + promo_row_slot(),
                        style=LIST_PAD)
     return page(f"新着記事 - {NAME}", f"{NAME}の新着記事一覧です。利用者の声と公式仕様を突き合わせた商品レビュー・選び方ガイドを、公開の新しい順に並べています。", "new", p,
                 f"{BASE_URL}/new.html", body, body_class="is-listing",

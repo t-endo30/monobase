@@ -2489,10 +2489,32 @@ var monoPromos = (function () {
     syncButtons();
   }
 
+  /* ---- 一覧上部の「絞り込み」「並び替え」開閉（2026-12-13圧縮） ----
+     普段はボタンだけを出し、押した側の選択肢を下に開く。
+     開いているボタンは黒地（is-on）で示す。両方同時に開いてもよい。 */
+  function initListToggles() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('[data-list-toggle]'), function (btn) {
+        var panel = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!panel) return;
+        btn.addEventListener('click', function () {
+          var open = panel.hidden;
+          panel.hidden = !open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          btn.classList.toggle('is-on', open);
+        });
+      });
+  }
+
   /* ---- 一覧の並び替え・絞り込み ---- */
   function initListTools() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-list-tools]'), function (bar) {
-      var list = bar.parentElement.querySelector('.row-list');
+      /* 操作部はページ上部（見出し欄）へ移したので、一覧は
+         「すべての記事」区画の中から探す（2026-12-13圧縮）。 */
+      var list = document.querySelector('.is-all-section .row-list')
+        || (bar.closest('section')
+            && bar.closest('section').querySelector('.row-list'))
+        || document.querySelector('.row-list');
       if (!list) return;
       var sortSel = bar.querySelector('[data-lt-sort]');
       var audSel = bar.querySelector('[data-lt-audience]');
@@ -2538,6 +2560,9 @@ var monoPromos = (function () {
         });
         rows.concat(rest).forEach(function (el) { list.appendChild(el); });
         if (count) count.textContent = shown + '件';
+        /* 件数はページタイトルと同じ行の右寄せ表示を更新する */
+        var pageCount = document.querySelector('[data-page-count]');
+        if (pageCount) pageCount.textContent = shown + '件';
       }
       [sortSel, audSel, consBox].forEach(function (el) {
         if (el) el.addEventListener('change', apply);
@@ -2700,6 +2725,7 @@ var monoPromos = (function () {
   function init() {
     addTools(document);
     drawTray();
+    initListToggles();
     initListTools();
     drawFavorites();
     drawCompare();
