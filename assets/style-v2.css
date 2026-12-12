@@ -5700,3 +5700,72 @@ h1,h2,h3,h4,
 /* スマホのカテゴリ切り取り行（5・6番目）は、5番目だけ mask が
    残っていた。上の指定で外れたので、薄表示も5番目にそろえる。 */
 .cat-grid.is-clip > .cat-cell:nth-child(5){opacity:.45;}
+
+/* =========================================================================
+   2026-12-12 トップ「のぞかせる行」の廃止
+   =========================================================================
+   NEW/RANKING/CATEGORY の最後の段を、写真だけ・帯状・薄表示で
+   のぞかせる組み方は、実画面では崩れて見えた（タイトル・価格・
+   順位が見えない、カテゴリが細い帯になる）。のぞかせ行は出さず、
+   各セクションは完全なカードだけを、段で割り切れる枚数だけ出す。
+   続きは直下の VIEW ALL で示す。薄表示（opacity .45）も廃止する。
+   表示枚数:
+     1440px以上（5列）        NEW/RANKING 10枚、CATEGORY 10件
+     1440〜1879px・サイドバー有（3列） NEW/RANKING 6枚、CATEGORY 6件
+     1081〜1439px（3列/カテゴリ4列）   NEW/RANKING 6枚、CATEGORY 8件
+     861〜1080px（3列）       NEW/RANKING 6枚、CATEGORY 6件
+     860px以下                NEW 5枚、CATEGORY 4件（2列×2行）
+                              RANKING/FEATURE は横スクロールのまま
+                              （カード自体は完全な形で、送れば全部見える） */
+.card-grid.is-home6 > .card,
+.cat-grid.is-rail > .cat-cell,
+.cat-grid.is-clip > .cat-cell,
+.card-grid > .card:nth-child(6),
+.row-list.is-narrow > .row-item{
+  opacity:1 !important;
+  -webkit-mask-image:none !important;
+  mask-image:none !important;
+}
+/* 横長リストの6件目の帯（ランキング一覧等）も出さない */
+.row-list.is-narrow > .row-item:nth-child(6){display:none !important;}
+
+@media (min-width:1440px){
+  .card-grid.is-home6 > .card:nth-child(n+11){display:none;}
+  .cat-grid.is-rail > .cat-cell:nth-child(n+11){display:none;}
+}
+/* サイドバーを本体と分け合う幅では3列になるので、2行ぶんにそろえる */
+@media (min-width:1440px) and (max-width:1879px){
+  .home-body:has(> .home-side:not([hidden]))
+    .card-grid.is-home6 > .card:nth-child(n+7){display:none;}
+  .home-body:has(> .home-side:not([hidden]))
+    .cat-grid.is-rail > .cat-cell:nth-child(n+7){display:none;}
+}
+@media (min-width:1081px) and (max-width:1439px){
+  .card-grid.is-home6 > .card:nth-child(n+7){display:none;}
+  .cat-grid.is-rail > .cat-cell:nth-child(n+9){display:none;}
+}
+/* 861〜1080px: NEW/RANKING は3列×2行。CATEGORY は横送りの帯をやめて
+   3列×2行の並びにし、右端で切れたカードが出ないようにする */
+@media (min-width:861px) and (max-width:1080px){
+  .card-grid.is-home6 > .card:nth-child(n+5){display:grid;}
+  .card-grid.is-home6 > .card:nth-child(n+7){display:none;}
+  .cat-grid.is-rail{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+    overflow:visible;padding:0;scroll-snap-type:none;
+    border-top:1px solid var(--line);border-left:1px solid var(--line);
+  }
+  .cat-grid.is-rail > .cat-cell{
+    flex:none;scroll-snap-align:none;
+    border:0;border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .cat-grid.is-rail > .cat-cell:nth-child(n+7){display:none;}
+  .cat-rail .rail-btn{display:none;}
+}
+/* スマホ: CATEGORY は2列×2行の完全なカードだけ。帯状の3行目は出さない。
+   NEW は5枚（6枚目は既に非表示）。RANKING/FEATURE の横スクロールは
+   カード自体が完全な形なのでそのまま（薄表示だけ外す）。 */
+@media (max-width:860px){
+  .cat-grid.is-rail > .cat-cell:nth-child(n+5){display:none;}
+  .cat-grid.is-clip > .cat-cell:nth-child(n+5){display:none;}
+}
