@@ -5883,3 +5883,17 @@ body.has-mb-tray{padding-bottom:76px;}
   .cmp-table tbody th{width:88px;}
   .mb-tray{font-size:12.5px;padding:8px 8px 8px 14px;}
 }
+
+/* =========================================================================
+   2026-12-12 縦型カードの比較・お気に入りボタンの重なり修正
+   =========================================================================
+   .mb-tools はカード右下に絶対配置しているが、縦型カード（.card）は
+   最終行（日付・カテゴリー・出典確認済み・VIEW）が下端まで来るため、
+   ボタンがバッジとVIEW表示に重なっていた。ボタンが入ったカードだけ
+   下部にボタン1行ぶんの余白を確保し、最終行と重ならないようにする。
+   横型カード（.row-item）は問題がないため対象外。 */
+.card:has(> .mb-tools){padding-bottom:54px;}
+.card > .mb-tools{padding-left:0;padding-right:0;}
+@media (max-width:860px){
+  .card:has(> .mb-tools){padding-bottom:46px;}
+}
