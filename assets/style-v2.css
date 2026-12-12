@@ -6196,3 +6196,51 @@ body.has-mb-tray{padding-bottom:76px;}
     grid-template-columns:minmax(0,1fr);gap:12px;
   }
 }
+
+/* =========================================================================
+   2026-12-12 FEATUREカルーセル見切れ・カード下部・ヒーロー空白の詰め
+   flex-basis の % は padding を引いた中身の幅が基準になるため、
+   前回（padding 14% ＋ basis 72%）は中央が実質52%しかなく、
+   左右が大きく見えていた。basis を100%にして中央を大きくし、
+   左右は少しだけ見切れる形にする。器は1080pxで止め、
+   広い画面で中央カードが際限なく大きくならないようにする。
+   ========================================================================= */
+.card-rail:has(> .card-grid.is-feat-carousel){
+  max-width:1080px;margin-left:auto;margin-right:auto;
+}
+.card-grid.is-feat-carousel{gap:20px;padding:6px 7% 12px;}
+.card-grid.is-feat-carousel > .card{flex-basis:100%;}
+/* サムネイル下の一言は、確保していた高さ（4.8em）が実文より大きく、
+   下部に空白が残っていた。2行ぶんに詰め、比較・お気に入りボタンの
+   ぶんの下余白も必要最小限にする。 */
+.card-grid.is-feat-carousel > .card .card-note{
+  min-height:3.2em;margin-top:10px;
+}
+.card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:46px;}
+@media (max-width:860px){
+  .card-rail:has(> .card-grid.is-feat-carousel){max-width:none;}
+  .card-grid.is-feat-carousel{gap:14px;padding:6px 9% 10px;}
+  .card-grid.is-feat-carousel > .card{flex-basis:100%;}
+  .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:42px;}
+}
+
+/* ヒーローのサブコピー下から下のカードまでの空白を詰める。
+   箱ロゴの高さが1段目の高さを決めていたため少し小さくし、
+   数字の帯とFEATURE見出しまでの間隔も詰める。 */
+@media (min-width:861px){
+  .hero-inner{padding:4px 0 2px;gap:6px 48px;}
+  .hero-copy{padding-top:4px;}
+  .hero-figure{max-width:252px;margin-top:-6px;}
+  .hero-points{gap:16px;}
+  .hero-point{min-height:60px;padding:8px 14px;}
+  .is-home .v2-section.is-stats,
+  .is-home .v2-section + .v2-section.is-stats{padding:10px 0 12px;}
+  .is-home .hs-nums li{padding:10px 8px;}
+  .is-home .home-body-main > .v2-section:first-child{padding-top:18px;}
+  .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:16px;}
+}
+@media (max-width:860px){
+  .hero-points{margin-top:4px;}
+  .is-home .home-body-main > .v2-section:first-child{padding-top:6px;}
+  .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:10px;}
+}
