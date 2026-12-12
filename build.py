@@ -1664,18 +1664,32 @@ def footer_promo():
 '''
 
 
-def footer(p, sticky_url=None):
+def footer(p, sticky_url=None, sticky_info=None):
     if FEAT.get("contact_form"):
         contact_link = f'<a href="{p}contact.html">お問い合わせ</a>'
     else:
         contact_link = f'<a href="mailto:{e(SITE["email"])}">お問い合わせ</a>'
 
     sticky = ""
-    if sticky_url and FEAT.get("sticky_cta"):
-        sticky = f'''<div class="sticky-cta" id="stickyCta">
-  <a class="btn-amazon" href="{e(sticky_url)}" target="_blank" rel="nofollow sponsored noopener">
-    Amazonで商品の詳細を見る
-  </a>
+    if sticky_info and FEAT.get("sticky_cta"):
+        # スマホだけの下部バー（2026-12-12 C案）。結論を過ぎた後だけ
+        # assets/main.js が出し、まとめ・フッター付近では消す。
+        # ボタンは販売ページへ直接送らず、記事内の「購入前の確認」
+        # ボックス（3モール分）へ戻す。×で閉じたらその記事では出さない。
+        _price = (f'<span class="sticky-price">¥{sticky_info["price"]:,}</span>'
+                  if sticky_info.get("price") else "")
+        _star = (f'<span class="sticky-star">★{sticky_info["rating"]:.2f}</span>'
+                 if sticky_info.get("rating") else "")
+        _meta = "PR"
+        if sticky_info.get("checked"):
+            _meta += f'｜{sticky_info["checked"]}確認時点'
+        sticky = f'''<div class="sticky-cta" id="stickyCta" data-slug="{e(sticky_info.get("slug",""))}" hidden>
+  <div class="sticky-cta-main">
+    <span class="sticky-cta-nums">{_price}{_star}</span>
+    <span class="sticky-cta-meta">{e(_meta)}</span>
+  </div>
+  <a class="sticky-cta-go" href="#buy-confirm">価格を確認</a>
+  <button type="button" class="sticky-cta-close" aria-label="この案内を閉じる">×</button>
 </div>
 
 '''
@@ -1743,13 +1757,13 @@ def main_block(body, p, current="", current_sub="", sidebar=False, hero_slot="",
     return ('\n<main id="top" class="layout">\n' + hero_slot + body + '</main>\n\n')
 
 
-def page(title, desc, current, p, canonical, body, sticky_url=None, extra_head="", extra_js="", body_class="", crumbs=None, current_sub="", sidebar=False, band="", hero_slot="", side_search_on=True, image="", noindex=False):
+def page(title, desc, current, p, canonical, body, sticky_url=None, sticky_info=None, extra_head="", extra_js="", body_class="", crumbs=None, current_sub="", sidebar=False, band="", hero_slot="", side_search_on=True, image="", noindex=False):
     return (head(title, desc, current, p, canonical, extra_head, body_class, image,
                  noindex)
             + header(current, p, crumbs, current_sub, band)
             + main_block(body, p, current, current_sub, sidebar, hero_slot,
                          side_search_on)
-            + footer(p, sticky_url).replace("</body>", extra_js + "</body>"))
+            + footer(p, sticky_url, sticky_info).replace("</body>", extra_js + "</body>"))
 
 # ============================================================ 新デザインの部品
 IC_SHARE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" '
@@ -2474,6 +2488,17 @@ def kind_badge(a):
     return f'<span class="tag tag-kind is-{k}">{KIND_LABEL[k]}</span>'
 
 
+def confirm_date_label(a):
+    """価格・評価の確認日。価格を取った日があればそれを使い、
+       無ければ記事の更新日・公開日を使う。"""
+    when = [str(a.get("updated") or a.get("date") or "")]
+    st = a.get("review_stats")
+    if isinstance(st, dict) and st.get("checked"):
+        when.append(str(st["checked"]))
+    d = jp_date(max(x for x in when if x) if any(when) else "")
+    return d or "記事の最終確認日"
+
+
 def product_table(a, p):
     """特集用の商品比較表。行が1商品で、価格・特徴・リンクを並べる。
        個別レビューがある商品は、その記事へ送る導線も置く。"""
@@ -2486,12 +2511,20 @@ def product_table(a, p):
         pick = (f'<span class="pd-pick">{e(it["pick"])}</span>' if it.get("pick") else "")
         maker = (f'<span class="pd-maker">{e(it["maker"])}</span>' if it.get("maker") else "")
         buy = ""
+        tgt = pub.get((it.get("slug") or "").strip())
         if it.get("asin") or it.get("url"):
             href = amazon_link({"asin": it.get("asin"), "amazon_url": it.get("url")})
             buy = (f'<a class="pd-buy" href="{e(href)}" target="_blank" '
-                   f'rel="nofollow sponsored noopener">Amazonで見る</a>')
+                   f'rel="nofollow sponsored noopener">価格を確認 '
+                   f'<span aria-hidden="true">›</span></a>')
+        elif tgt and shop_links(tgt):
+            # 特集の製品ごとに1行の価格確認リンク（2026-12-12 B案）。
+            # リンク先は掲載元記事の既存の販売先リンクをそのまま使う。
+            href = shop_links(tgt)[0][2]
+            buy = (f'<a class="pd-buy" href="{e(href)}" target="_blank" '
+                   f'rel="nofollow sponsored noopener">価格を確認 '
+                   f'<span aria-hidden="true">›</span></a>')
         rev = ""
-        tgt = pub.get((it.get("slug") or "").strip())
         if tgt:
             rev = (f'<a class="pd-review" href="{p}articles/{e(tgt["slug"])}.html">'
                    f'詳しいレビュー <span aria-hidden="true">→</span></a>')
@@ -2513,6 +2546,7 @@ def product_table(a, p):
 {rows}              </tbody>
             </table>
           </div>
+          <p class="pd-note">PR｜価格の目安は{e(confirm_date_label(a))}確認時点です。購入時点の価格・在庫は各販売ページでご確認ください。</p>
 '''
 
 
@@ -2820,13 +2854,19 @@ def link_product_names(html, a):
         return html
 
     placed = set()
+    # 本文中の商品名・ブランド名への自動リンクは減らす（2026-12-12 A案）。
+    # 判断が固まった位置の「購入前の確認」ボックスへ集めるため、
+    # 本文では商品ごとに最初の1回だけリンクにする。
+    linked_hrefs = set()
 
     def one_chunk(chunk):
 
         def para(m):
             open_, inner, close = m.group(1), m.group(3), m.group(4)
             if ("cta-note" in open_ or "scroll-hint" in open_
-                    or "prod-name" in open_):
+                    or "prod-name" in open_ or "buy-confirm" in open_
+                    or "bc-" in open_ or "pd-note" in open_
+                    or "spec-buy" in open_):
                 return m.group(0)
             parts = re.split(r"(<[^>]+>)", inner)
             def replace_text(text):
@@ -2838,6 +2878,9 @@ def link_product_names(html, a):
                         if re.fullmatch(pat, mm.group(0), flags=re.I):
                             target, source_slug, card = mapped_href, slug, mapped_card
                             break
+                    if not target or target in linked_hrefs:
+                        return mm.group(0)
+                    linked_hrefs.add(target)
                     return (f'<a class="plink" href="{target}" target="_blank" '
                             f'rel="nofollow sponsored noopener">{mm.group(0)}</a>')
                 return name_re.sub(repl, text)
@@ -3083,20 +3126,61 @@ def price_note(a):
             "価格および在庫状況に関する情報が適用されます。")
 
 
+_buy_confirm_count = [0]   # 「購入前の確認」ボックスの通し番号。render_article() で戻す
+
+SHOP_CONFIRM_SUB = {
+    "amazon": "単品／セットの違いも販売ページで確認",
+    "rakuten": "公式店の利用者の声もあわせて確認",
+    "yahoo": "ポイント条件は各自の条件で確認",
+}
+
+
 def shop_buttons(a, note=""):
-    """販売先のボタンを並べる。1つしか無ければ1つだけ出す。"""
+    """「購入前の確認」ボックス（2026-12-12 A案）。
+
+    結論直下／判断軸の後（中間）／まとめの後の最大3か所に置く。
+    価格・評価・口コミ件数と3モールの確認ボタンを1か所にまとめ、
+    ボタン文言は「価格と在庫を確認」にそろえる。価格・在庫は
+    断定せず、確認日と「購入時点の価格・在庫は各販売ページで
+    ご確認ください」を必ず添える。リンク生成は既存の shop_links()
+    のまま（楽天・Yahoo!も既存の記事リンクと同じ扱い）。"""
     links = shop_links(a)
     if not links:
         return ""
+    _buy_confirm_count[0] += 1
+    n = _buy_confirm_count[0]
+    box_id = "buy-confirm" if n == 1 else f"buy-confirm-{n}"
+    name = a.get("product_name") or a.get("title", "").split("｜")[0].strip()
+    st = card_stats_data(a)
+    nums = ""
+    if st.get("p"):
+        nums += f'<span class="bc-price">¥{st["p"]:,}</span>'
+    if st.get("r"):
+        nums += f'<span class="bc-star">★{st["r"]:.2f}</span>'
+    if st.get("n"):
+        nums += f'<span class="bc-n">口コミ{st["n"]:,}件</span>'
     btns = ""
     for shop, label, href in links:
-        btns += (f'          <a class="btn-shop is-{shop}" href="{e(href)}" '
+        sub = SHOP_CONFIRM_SUB.get(shop, "販売ページで条件を確認")
+        btns += (f'            <a class="bc-btn is-{shop}" href="{e(href)}" '
                  f'target="_blank" rel="nofollow sponsored noopener">'
-                 f'{icon("cart", "btn-icon")}<span>{e(label)}で見る</span></a>\n')
-    n = f" is-n{min(len(links), 3)}"
-    return (f'        <div class="shop-cta{n}">\n{btns}        </div>\n'
-            + (f'        <p class="cta-note">{e(note)}</p>\n' if note else ""))
-
+                 f'<span class="bc-dot" aria-hidden="true"></span>'
+                 f'<span class="bc-btn-text"><span class="bc-btn-main">'
+                 f'{e(label)}で価格と在庫を確認</span>'
+                 f'<span class="bc-btn-sub">{e(sub)}</span></span>'
+                 f'<span class="bc-arrow" aria-hidden="true">›</span></a>\n')
+    fit_note = ""
+    if (a.get("not_for") or {}).get("items"):
+        fit_note = ('          <p class="bc-fit-note">※ 向いていない条件に'
+                    '当てはまる場合は、購入前に適合確認を済ませてください。</p>\n')
+    return f'''        <section class="buy-confirm" id="{box_id}" aria-label="購入前の確認">
+          <div class="bc-head"><span class="bc-title">購入前の確認</span><span class="bc-pr">PR</span></div>
+          <p class="bc-name">{e(name)}{nums}</p>
+          <p class="bc-asof">価格・評価は{e(confirm_date_label(a))}確認時点です。購入時点の価格・在庫は各販売ページでご確認ください。</p>
+          <div class="bc-btns">
+{btns}          </div>
+{fit_note}        </section>
+'''
 
 def shop_image(a):
     """本文の商品カードに出す「実物の商品写真」。
@@ -3261,12 +3345,23 @@ def product_card(a, p, eager=False, with_img=True, feature_card=False):
     cls = "prod-card" if with_img else "prod-card is-noimg"
     slug_attr = (f' data-product-slug="{e(a.get("slug"))}"'
                  if feature_card and a.get("slug") else "")
+    if feature_card:
+        # 特集では製品ごとに1行の価格確認リンク（2026-12-12 B案）。
+        # モール別ボタンは並べず、既存の販売先リンクへ1行で送る。
+        links_html = (f'            <p class="feature-buy-row">'
+                      f'<a class="pd-buy" href="{e(first)}" target="_blank" '
+                      f'rel="nofollow sponsored noopener">価格を確認 '
+                      f'<span aria-hidden="true">›</span></a>'
+                      f'<span class="spec-buy-note">PR｜{e(confirm_date_label(a))}'
+                      f'確認時点。購入時点の価格・在庫は販売ページで'
+                      f'ご確認ください。</span></p>\n')
+    else:
+        links_html = (f'            <div class="prod-links is-n{min(len(links), 3)}">\n'
+                      f'{btns}            </div>\n')
     return f'''        <div class="{cls}"{slug_attr}>{thumb}
           <div class="prod-body">
             <p class="prod-name"><a class="plink" href="{e(first)}" target="_blank" rel="nofollow sponsored noopener">{e(name)}</a></p>{note}
-{shop_stats(a)}            <div class="prod-links is-n{min(len(links), 3)}">
-{btns}            </div>
-            <p class="prod-note">{e(price_note(a))}</p>
+{shop_stats(a)}{links_html}            <p class="prod-note">{e(price_note(a))}</p>
           </div>
         </div>
 '''
@@ -3609,6 +3704,7 @@ def related_map():
 
 def render_article(a):
     _cta_mid_used[0] = False
+    _buy_confirm_count[0] = 0
     p = "../"
     slug = a["slug"]
     cat = a["category"]
@@ -3706,7 +3802,7 @@ def render_article(a):
             <ul class="summary-list">
 {items}            </ul>
           </div>
-{fit}{gb}{cta}        </section>
+{fit}{cta}{gb}        </section>
 ''')
 
     # 目次。特集は固定の汎用見出しを並べず、記事ごとの sections を主軸にする。
@@ -3896,9 +3992,13 @@ def render_article(a):
             </table>
           </div>
 ''')
+        if len(spec_headers) > 2 and shop_links(a):
+            _href = e(shop_links(a)[0][2])
+            add(f'''          <p class="spec-buy-row"><span class="spec-buy-label">この商品の価格確認</span><a class="pd-buy" href="{_href}" target="_blank" rel="nofollow sponsored noopener">価格を確認 <span aria-hidden="true">›</span></a><span class="spec-buy-note">PR｜{e(confirm_date_label(a))}確認時点。購入時点の価格・在庫は販売ページでご確認ください。</span></p>
+''')
         add(paras(sp.get("read")))
         add(official_link(a))
-        add(shop_buttons_mid(a, "spec", note="セール対象になっている場合があります"))
+        add(shop_buttons_mid(a, "spec", price_note(a)))
     elif official_link(a):
         # 比較表が無い記事でも、公式リンクは出す
         add('          <h2 id="spec">メーカー公式情報</h2>\n')
@@ -4056,9 +4156,11 @@ def render_article(a):
 
     add('        </div>\n      </article>\n')
     # 本文中の商品名を販売先へのリンクにする（本文の範囲だけ）
-    linked_prefix = link_product_names("".join(b[pre_body_at:body_at]), a)
+    # 結論・目次まわりには商品名リンクを差し込まない。確認ボックスが
+    # すぐ下にあるため。本文中も商品ごとに最初の1回だけ（A案）。
     linked_body = link_product_names("".join(b[body_at:]), a)
-    b[pre_body_at:] = [linked_prefix + feature_product_cards_in_context(linked_body, a, p)]
+    b[pre_body_at:] = ["".join(b[pre_body_at:body_at])
+                       + feature_product_cards_in_context(linked_body, a, p)]
 
     # シェアの導線は、記事の右下に浮かせた丸いボタン（share_fab）に集約した。
     # 本文の末尾にも並べると、同じものが2か所に出て迷わせるため置かない。
@@ -4184,6 +4286,11 @@ def render_article(a):
     return page(f'{a["title"]} - {NAME}', a.get("description") or a.get("excerpt",""),
                 cat, p, url, body_html,
                 sticky_url=(shop_links(a)[0][2] if shop_links(a) else None),
+                sticky_info=({"slug": slug,
+                              "price": card_stats_data(a).get("p"),
+                              "rating": card_stats_data(a).get("r"),
+                              "checked": confirm_date_label(a)}
+                             if shop_links(a) else None),
                 extra_js=extra_js,
                 # 記事ページはサイドを出さず、本文だけを広く使う。
                 # has-sticky-cta は、右下の共有ボタンを追従ボタンの上へ

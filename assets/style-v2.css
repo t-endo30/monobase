@@ -7432,3 +7432,117 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   .article-page .summary-body.is-fit .summary-list li{font-size:13px;}
   .article-page .toc li{padding-left:36px;}
 }
+
+/* =========================================================================
+   2026-12-12 アフィリエイト誘導 A+B+C
+   A 購入前の確認ボックス / B 比較表の価格確認 / C スマホ下部バー
+   B案「読み物として整える」の罫線中心の雰囲気を壊さないよう、
+   色面は使わず、モールの色は小さな点だけに抑える。
+   ========================================================================= */
+.buy-confirm{
+  margin:28px 0;padding:20px 0 4px;
+  border-top:2px solid var(--ink);
+}
+.summary-box .buy-confirm{margin:24px 0 4px;}
+.bc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.bc-title{font-size:17px;font-weight:800;letter-spacing:.02em;color:var(--ink);}
+.bc-pr{
+  flex:0 0 auto;padding:2px 10px;border:1px solid var(--line-2);
+  border-radius:2px;font-size:11px;font-weight:700;letter-spacing:.08em;
+  color:var(--muted);
+}
+.article-body .bc-name,.bc-name{
+  margin:12px 0 0;font-size:16px;font-weight:800;line-height:1.6;color:var(--ink);
+  text-align:left;
+}
+.bc-price{margin-left:14px;white-space:nowrap;}
+.bc-star{margin-left:12px;color:var(--amazon);white-space:nowrap;}
+.bc-n{margin-left:10px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.article-body .bc-asof,.bc-asof{
+  margin:6px 0 0;font-size:12.5px;line-height:1.8;color:var(--muted);text-align:left;
+}
+.bc-btns{display:grid;gap:10px;margin-top:16px;}
+.bc-btn{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border:1px solid var(--ink);border-radius:4px;
+  background:transparent;color:var(--ink);text-decoration:none;
+  transition:background-color .15s ease,transform .15s ease;
+}
+.bc-btn:hover{background:rgba(0,0,0,.04);text-decoration:none;}
+.bc-btn:active{transform:translateY(1px);}
+.bc-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--muted);}
+.bc-btn.is-amazon .bc-dot{background:#e47911;}
+.bc-btn.is-rakuten .bc-dot{background:#bf0000;}
+.bc-btn.is-yahoo .bc-dot{background:#ff0033;}
+.bc-btn-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.bc-btn-main{font-size:15px;font-weight:800;line-height:1.5;}
+.bc-btn-sub{font-size:12px;line-height:1.5;color:var(--muted);}
+.bc-arrow{margin-left:auto;font-size:18px;color:var(--muted);}
+.article-body .bc-fit-note,.bc-fit-note{
+  margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);
+  font-size:12.5px;line-height:1.8;color:var(--muted);text-align:left;
+}
+/* B 比較表の行末リンク */
+.pd-buy{
+  display:inline-block;font-weight:800;color:var(--ink);
+  text-decoration:underline;text-underline-offset:3px;white-space:nowrap;
+}
+.pd-buy:hover{text-decoration-thickness:2px;}
+.pd-links .pd-buy{margin-right:14px;}
+.article-body .pd-note,.pd-note{
+  margin:10px 0 0;font-size:12px;line-height:1.8;color:var(--muted);text-align:left;
+}
+.spec-buy-row{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;
+  margin:16px 0 0;padding:14px 0;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.spec-buy-label{font-size:13px;font-weight:800;color:var(--ink);}
+.spec-buy-note{font-size:12px;line-height:1.7;color:var(--muted);}
+/* C スマホだけの下部バー */
+.sticky-cta{
+  display:none;
+}
+@media (max-width:860px){
+  .sticky-cta{
+    position:fixed;left:12px;right:12px;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    z-index:70;
+    display:flex;align-items:center;gap:12px;
+    padding:12px 10px 12px 16px;
+    background:var(--ink);color:#fff;border-radius:10px;
+    box-shadow:0 10px 28px rgba(0,0,0,.28);
+    transform:translateY(140%);opacity:0;pointer-events:none;
+    transition:transform .35s cubic-bezier(.22,.85,.28,1),opacity .3s ease;
+  }
+  .sticky-cta[hidden]{display:none;}
+  .sticky-cta.is-visible{transform:translateY(0);opacity:1;pointer-events:auto;}
+  .sticky-cta-main{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .sticky-cta-nums{display:flex;align-items:baseline;gap:10px;white-space:nowrap;}
+  .sticky-price{font-size:16px;font-weight:800;}
+  .sticky-star{font-size:14px;font-weight:700;color:#f5b041;}
+  .sticky-cta-meta{font-size:10.5px;line-height:1.5;color:#cfcfc9;white-space:nowrap;}
+  .sticky-cta-go{
+    margin-left:auto;flex:0 0 auto;
+    padding:10px 16px;border-radius:6px;background:#fff;color:var(--ink);
+    font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;
+  }
+  .sticky-cta-close{
+    flex:0 0 auto;appearance:none;border:0;background:transparent;
+    color:#cfcfc9;font-size:20px;line-height:1;cursor:pointer;
+    padding:8px 6px;
+  }
+  /* 比較トレイ・共有ボタンと重ならないよう持ち上げる */
+  body.has-mb-tray .sticky-cta{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
+  body.has-sticky-bar .fab{bottom:calc(92px + env(safe-area-inset-bottom,0px));}
+  body.has-sticky-bar.has-mb-tray .fab{bottom:calc(158px + env(safe-area-inset-bottom,0px));}
+  body.has-sticky-bar .to-top{bottom:calc(92px + env(safe-area-inset-bottom,0px));}
+  .bc-btn{padding:12px 14px;}
+  .bc-btn-main{font-size:14.5px;}
+}
+.feature-buy-row{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;
+  margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);
+}
