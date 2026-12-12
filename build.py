@@ -2330,7 +2330,6 @@ def v2_hero(p):
           <h1 class="hero-title"><span class="sr-only">{e(NAME)}｜</span><span class="tw">良い点も、不満点も。</span></h1>
           <p class="hero-sub">買う前に「リアル」が見える<br>商品紹介サイト</p>
           <div class="hero-rule"></div>
-          <p class="hero-desc">口コミ・仕様・価格を徹底的に調査し、<br>購入判断に必要な情報を整理してお届けします。</p>
         </div>
         <figure class="hero-figure">
           <img src="{p}assets/img/hero-box.webp" alt="{e(NAME)}" width="622" height="622">
