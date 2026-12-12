@@ -5658,3 +5658,45 @@ h1,h2,h3,h4,
   overflow:visible;
 }
 .card-grid.is-rank > .card .card-stats{flex:0 0 auto;}
+
+/* =========================================================================
+   2026-12-12 レイアウト崩れ修正（540px幅・新着6枚目の潰れへの対応）
+   ========================================================================= */
+/* スマホの新着は5枚まで読み、6枚目を34pxの帯に切って「続き」を
+   示していたが、横長カードはグリッド組みのため、器の高さを34pxに
+   絞ると行が圧縮され、タイトルと価格・評価行が同じ行に重なって
+   潰れて見えた（Arctis Nova Pro Wirelessのカードで確認）。
+   ぼかし（mask）も黒化対策で外したため、帯だけが残って崩れに
+   見える。スマホでは6枚目を出さず、続きは直下のVIEW ALLで示す。
+   RANKING/FEATUREの横スクロール（is-rank）は対象外で従来どおり。
+   横長リスト（row-list.is-narrow）の6件目の帯も同じ理由で出さない。 */
+@media (max-width:860px){
+  .card-grid:not(.is-rank) > .card:nth-child(6),
+  .row-list.is-narrow > .row-item:nth-child(6){display:none !important;}
+}
+/* PCの「のぞかせる行」（新着7〜9枚目／11枚目以降、カテゴリの
+   切り取り行）には mask のぼかしが残っていた。黒い面として
+   描かれるブラウザがあるため全て外し、薄表示（opacity）で
+   続きを示す形に統一する。これらはタイトル・価格を隠して
+   写真だけを切る組み方なので、行の圧縮・重なりは起きない。 */
+.card-grid.is-home6 > .card,
+.cat-grid.is-rail > .cat-cell,
+.cat-grid.is-clip > .cat-cell{
+  -webkit-mask-image:none !important;
+  mask-image:none !important;
+}
+@media (min-width:1081px) and (max-width:1439px){
+  .card-grid.is-home6 > .card:nth-child(n+7):nth-child(-n+9),
+  .cat-grid.is-rail > .cat-cell:nth-child(n+9):nth-child(-n+12){opacity:.45;}
+}
+@media (min-width:1440px){
+  .card-grid.is-home6 > .card:nth-child(n+11),
+  .cat-grid.is-rail > .cat-cell:nth-child(n+11),
+  .home-body:has(> .home-side:not([hidden]))
+    .card-grid.is-home6 > .card:nth-child(n+7):nth-child(-n+9),
+  .home-body:has(> .home-side:not([hidden]))
+    .cat-grid.is-rail > .cat-cell:nth-child(n+7):nth-child(-n+9){opacity:.45;}
+}
+/* スマホのカテゴリ切り取り行（5・6番目）は、5番目だけ mask が
+   残っていた。上の指定で外れたので、薄表示も5番目にそろえる。 */
+.cat-grid.is-clip > .cat-cell:nth-child(5){opacity:.45;}
