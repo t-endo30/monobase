@@ -7546,3 +7546,30 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;
   margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);
 }
+
+/* =========================================================================
+   2026-12-12 記事下〜「条件で探す」の大きな空白を詰める
+   関連記事カードの下から条件で探すパネルまで、背景写真だけが見える
+   大きな空白があった（ユーザー指摘）。内訳は記事の器の下余白72pxと、
+   縦積みサイドバーの上余白32pxの積み重ね。あわせて同じ種類の大きな
+   空白（広告枠まわりの余白、一覧セクションの下余白、フッター上部の
+   余白）も詰める。広告コード自体には触れない。
+   ========================================================================= */
+.article-page{padding-bottom:20px;}
+.promo-group{margin-top:20px;}
+.ad-slot{margin:20px 0;}
+.v2-section{padding:24px 0;}
+.v2-section + .v2-section{padding-top:0;}
+.v2-footer{padding-top:40px;}
+.footer-top{padding-bottom:28px;}
+@media (max-width:1339px){
+  .article-sidebar{margin-top:14px;gap:14px;margin-bottom:14px;}
+}
+@media (max-width:860px){
+  .article-page{padding-bottom:12px;}
+  .promo-group{margin-top:14px;}
+  .ad-slot{margin:14px 0;}
+  .v2-section{padding:12px 0;}
+  .v2-section + .v2-section{padding-top:0;}
+  .v2-footer{padding-top:32px;}
+}
