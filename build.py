@@ -1831,8 +1831,9 @@ def v2_section(inner, tinted=False, style="", cls=""):
 
 def v2_sec_head(en, ja, cls=""):
     c = f" {cls}" if cls else ""
+    # 見出しは「- NEW 新着記事 -」の1行形に統一（2026-12-12、ユーザー指示）
     return (f'      <div class="sec-head{c}"><span class="rule"></span>'
-            f'<span class="titles"><span class="en">{en}</span><br>'
+            f'<span class="titles"><span class="en">{en}</span> '
             f'<span class="ja">{e(ja)}</span></span><span class="rule"></span></div>\n')
 
 

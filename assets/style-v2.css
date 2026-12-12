@@ -6553,3 +6553,25 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:12px;}
   .card-grid.is-feat-carousel > .card > .mb-tools{right:12px;bottom:8px;}
 }
+
+/* =========================================================================
+   2026-12-12 セクション見出しを1行形に統一
+   「FEATURE／編集部の特集」の2段ではなく「- FEATURE 編集部の特集 -」と
+   1行にまとめ、1段減ったぶん下の余白も詰めて隙間を残さない。
+   ========================================================================= */
+.sec-head{gap:18px;margin-bottom:12px;}
+.sec-head .titles{
+  display:inline-flex;align-items:baseline;gap:10px;
+  line-height:1.3;white-space:nowrap;
+}
+.sec-head .en{font-size:18px;letter-spacing:.16em;}
+.sec-head .ja{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.06em;}
+.is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:8px;}
+@media (max-width:860px){
+  .sec-head{gap:10px;margin-bottom:10px;}
+  .sec-head .titles{gap:8px;}
+  .sec-head .en{font-size:15px;letter-spacing:.14em;}
+  .sec-head .ja{font-size:12px;}
+  .is-home .sec-head{margin-bottom:10px;}
+  .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:6px;}
+}
