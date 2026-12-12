@@ -414,7 +414,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
       banner.target = '_blank';
       banner.rel = s.affiliate ? 'nofollow sponsored noopener' : 'noopener';
     } else {
-      banner = el('div', 'sale-banner ' + m.key);
+      banner = el('span', 'sale-banner ' + m.key);
     }
 
     var body = el('span', 'sale-banner-body');
