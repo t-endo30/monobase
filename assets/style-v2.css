@@ -6076,14 +6076,14 @@ body.has-mb-tray{padding-bottom:76px;}
 .budget .card-grid.is-budget-grid{gap:18px 14px;}
 @media (min-width:1081px){
   .budget .card-grid.is-budget-grid{
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
   }
   .budget .card-grid.is-budget-grid > .card:nth-child(n+5){display:grid;}
   .budget .card-grid.is-budget-grid > .card:nth-child(n+6){display:none;}
 }
 @media (min-width:861px) and (max-width:1080px){
   .budget .card-grid.is-budget-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
   }
   .budget .card-grid.is-budget-grid > .card:nth-child(n+5){display:grid;}
   .budget .card-grid.is-budget-grid > .card:nth-child(n+6){display:none;}
