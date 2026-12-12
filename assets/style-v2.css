@@ -6435,3 +6435,80 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   }
   .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:32px;}
 }
+
+/* =========================================================================
+   2026-12-12 ヒーロー中央寄せ・タイル画像枠・FEATURE下余白
+   見出し「良い点も、不満点も。」の右に箱ロゴを置き、その組ごと中央寄せ。
+   サブコピーも中央寄せにし、下の罫線は消す。
+   記事タイルは、画像を小さくした際に横長になった枠（27/20）と正方形の
+   商品写真の幅が合わず右に余白が出ていたため、枠自体を正方形のまま
+   小さくして中央に置く（写真は切り取らない）。高さの縮みは維持する。
+   FEATUREカルーセルは説明文の行間・予約高さとカード下余白を詰める。
+   ========================================================================= */
+.hero-inner{
+  grid-template-columns:auto auto;justify-content:center;
+  gap:2px 14px;padding:2px 0 0;align-items:center;
+}
+.hero-copy{display:contents;}
+.hero-title{
+  grid-column:1;grid-row:1;margin:0;text-align:left;transform:none;
+}
+.hero-figure{
+  grid-column:2;grid-row:1;width:104px;max-width:104px;
+  margin:0;align-self:center;justify-self:start;
+}
+.hero-sub{
+  grid-column:1 / -1;grid-row:2;margin-top:2px;
+  text-align:center;transform:none;
+}
+.hero-rule{display:none;}
+.hero-points{grid-column:1 / -1;grid-row:3;margin-top:4px;}
+
+/* 縦型タイル: 枠を正方形のまま小さくし、写真と枠の幅を合わせる */
+.card-grid:not(.is-feature):not(.is-feat-carousel) > .card:not(.promo-slot) .card-thumb{
+  aspect-ratio:1/1;width:74.074%;margin-left:auto;margin-right:auto;
+}
+/* 横長行（カテゴリ一覧等）: 画像列の幅で正方形にし、枠と写真を合わせる */
+.row-list:not(.is-feature-list) > .row-item .thumb{
+  aspect-ratio:1/1;align-self:start;
+}
+
+/* FEATUREカルーセル: 説明文の下を詰める */
+.card-grid.is-feat-carousel{padding-bottom:2px;}
+.card-grid.is-feat-carousel > .card .card-note{
+  margin-top:2px;line-height:1.45;min-height:2.9em;max-height:2.9em;
+}
+.card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:26px;}
+.card-grid.is-feat-carousel > .card > .mb-tools{bottom:4px;}
+
+@media (max-width:860px){
+  .hero-inner{
+    grid-template-columns:auto auto;justify-content:center;
+    gap:0 8px;padding:0 0 2px;align-items:center;
+  }
+  .hero-title{
+    grid-column:1;grid-row:1;margin:0;text-align:left;
+    font-size:min(30px,6.6vw);line-height:1.12;transform:none;
+  }
+  .hero-figure{
+    grid-column:2;grid-row:1;width:60px;max-width:60px;
+    margin:0;align-self:center;justify-self:start;
+  }
+  .hero-sub{
+    grid-column:1 / -1;grid-row:2;align-self:start;
+    margin-top:2px;text-align:center;transform:none;
+    font-size:clamp(13px,4.25vw,18px);line-height:1.3;
+  }
+  .hero-rule{display:none;}
+  .hero-points{grid-column:1 / -1;grid-row:3;margin-top:4px;}
+  /* スマホ横型タイルは画像列いっぱいの正方形に戻す */
+  .card-grid:not(.is-rank):not(.is-feature):not(.is-feat-carousel):not(.is-budget-grid) > .card:not(.promo-slot) .card-thumb{
+    width:100%;margin-left:0;margin-right:0;
+  }
+  .card-grid.is-feat-carousel{padding-bottom:2px;}
+  .card-grid.is-feat-carousel > .card .card-note{
+    margin-top:2px;line-height:1.45;min-height:2.9em;max-height:2.9em;
+  }
+  .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:24px;}
+  .card-grid.is-feat-carousel > .card > .mb-tools{bottom:4px;}
+}
