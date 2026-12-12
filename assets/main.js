@@ -322,11 +322,12 @@ document.addEventListener('touchstart', function () {}, { passive: true });
 })();
 
 /* ============================================================
-   セール告知：期間内だけ、右から左へ流して表示する
+   セール告知：期間内だけヘッダーの下に表示する
    ------------------------------------------------------------
-   Amazonはセール日程を機械的に配信していないため、日程は
-   content/site.json に登録しておき、表示するかどうかは
-   閲覧時点の日付でここが判断する（再ビルドしなくても切り替わる）。
+   Amazon・楽天・Yahoo!ともセール日程を機械的に配信していないため、
+   公式発表された確定日程を content/sales.json に登録しておき、
+   表示するかどうかは閲覧時点の日時でここが判断する
+   （期間の開始・終了に再ビルドは不要）。
    ============================================================ */
 (function () {
   'use strict';
@@ -344,40 +345,45 @@ document.addEventListener('touchstart', function () {}, { passive: true });
       ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2);
   }
 
+  /* start/end は日時（2026-12-18T00:00:00+09:00）でも日付だけでもよい */
+  function parse(v, endOfDay) {
+    if (!v) return new Date(NaN);
+    return new Date(v.indexOf('T') >= 0 ? v
+                    : v + (endOfDay ? 'T23:59:59+09:00' : 'T00:00:00+09:00'));
+  }
+
   var now = new Date();
   var live = items.filter(function (s) {
-    var st = new Date(s.start + 'T00:00:00');
-    var en = new Date(s.end + 'T23:59:59');
+    var st = parse(s.start, false);
+    var en = parse(s.end, true);
     return !isNaN(st) && !isNaN(en) && now >= st && now <= en;
   });
   if (!live.length) return;          /* セール期間外は何も出さない */
 
-  var s = live[0];
-  var span = ymd(new Date(s.start + 'T00:00:00')) + '〜' + ymd(new Date(s.end + 'T00:00:00'));
-  var label = '現在' + s.name + '開催中！　期間：' + span +
-              (s.note ? '　' + s.note : '');
-  if (s.url) {
-    var a = document.createElement('a');
-    a.href = s.url;
-    a.target = '_blank';
-    a.rel = 'nofollow sponsored noopener';
-    a.textContent = label;
-    text.appendChild(a);
-  } else {
-    text.textContent = label;
-  }
-  /* リンク先はアフィリエイトタグ付きのAmazonなので、
-     お知らせではなく広告だと分かる表示に切り替える（ステマ規制の対応）。
-     リンクを持たない告知は、そのまま「お知らせ」で出す。 */
-  if (s.url) {
+  /* 同時期に複数のセールが重なったら全部並べる（Amazon・楽天・Yahoo!） */
+  live.forEach(function (s, i) {
+    if (i > 0) text.appendChild(document.createTextNode('　'));
+    var span = ymd(parse(s.start, false)) + '〜' + ymd(parse(s.end, true));
+    var label = s.name + ' 開催中（' + span + '）' + (s.note ? ' ' + s.note : '');
+    if (s.url) {
+      var a = document.createElement('a');
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = s.affiliate ? 'nofollow sponsored noopener' : 'noopener';
+      a.textContent = label;
+      text.appendChild(a);
+    } else {
+      text.appendChild(document.createTextNode(label));
+    }
+  });
+  /* アフィリエイトリンク（Amazon）を含むときだけ、お知らせではなく
+     広告だと分かる表示に切り替える（ステマ規制の対応）。
+     通常リンクだけの告知は、そのまま「お知らせ」で出す。 */
+  if (live.some(function (s) { return s.affiliate; })) {
     var lb = box.querySelector('.notice-label');
     if (lb) lb.textContent = 'PR';
   }
   box.hidden = false;
-
-  /* 文字数に応じて流す時間を変える。短い文が速く流れると読みにくいため */
-  var len = label.length;
-  text.style.animationDuration = Math.max(14, Math.round(len / 3)) + 's';
 })();
 
 /* ============================================================

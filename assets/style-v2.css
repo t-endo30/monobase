@@ -6324,3 +6324,17 @@ body.has-mb-tray{padding-bottom:76px;}
     grid-template-columns:104px minmax(0,1fr);
   }
 }
+/* =========================================================================
+   セール告知バナー（2026-12-12）
+   流れる文字はやめ、ヘッダーの下に静かな帯として出す。
+   同時期に複数のセールが重なったら横に並び、スマホでは折り返す。
+   ========================================================================= */
+.site-notice{padding:8px 0;}
+.site-notice .container{display:flex;align-items:baseline;gap:10px;}
+.site-notice .notice-label{flex:none;margin-right:0;}
+.notice-marquee{overflow:visible;}
+.notice-marquee p{white-space:normal;animation:none;will-change:auto;}
+.notice-marquee a{font-weight:600;color:var(--text);
+  text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--border);}
+.notice-marquee a:hover{text-decoration-color:currentColor;}

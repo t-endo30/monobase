@@ -402,11 +402,28 @@ def amazon_tagged(url):
     return f"{u}{sep}tag={ASSOC_TAG}{frag}"
 
 
-# セール告知のリンクもAmazonへ送るので、アソシエイトIDを付ける
-SALES_JSON = html.escape(json.dumps(
-    [dict(x, url=amazon_tagged(x.get("url", "")))
-     for x in (SITE.get("sales") or {}).get("items", [])],
-    ensure_ascii=False), quote=True)
+# セール告知の日程は content/sales.json で管理する（site.json は自動コミット
+# 対象外のため）。無ければ旧来の site.json の sales を使う。Amazonのリンク
+# だけアソシエイトIDを付け、楽天・Yahoo!は公式ページへの通常リンクにする
+# （楽天アフィリエイトの登録状況が未確認のため）。affiliate フラグは
+# PR表記の要否をブラウザ側で判断するために付ける。
+def _sale_items():
+    try:
+        data = json.load(io.open(os.path.join(ROOT, "content", "sales.json"),
+                                 encoding="utf-8"))
+        items = data.get("items", [])
+    except (FileNotFoundError, ValueError):
+        items = (SITE.get("sales") or {}).get("items", [])
+    out = []
+    for x in items:
+        url = x.get("url", "")
+        out.append(dict(x, url=amazon_tagged(url),
+                        affiliate=bool(url) and "amazon.co.jp" in url))
+    return out
+
+
+SALES_JSON = html.escape(json.dumps(_sale_items(), ensure_ascii=False),
+                         quote=True)
 
 
 def amazon_link(a):
