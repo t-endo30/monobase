@@ -1954,6 +1954,10 @@ def card_stats(a, reserve_line=False):
     # カテゴリーバッジ・出典バッジの位置を他のタイルとそろえる。
     if not d.get("r"):
         stats_cls += " is-no-rating"
+    # 価格が無い記事も、価格欄ぶんの場所を確保して評価の位置と
+    # 行の高さを価格ありカードとそろえる（CSSの不可視プレースホルダ）。
+    if not d.get("p"):
+        stats_cls += " is-no-price"
     bits = ""
     if d.get("p"):
         bits += f'<span class="cs-price">¥{d["p"]:,}</span>'

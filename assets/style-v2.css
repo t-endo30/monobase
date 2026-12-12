@@ -5769,3 +5769,25 @@ h1,h2,h3,h4,
   .cat-grid.is-rail > .cat-cell:nth-child(n+5){display:none;}
   .cat-grid.is-clip > .cat-cell:nth-child(n+5){display:none;}
 }
+
+/* =========================================================================
+   2026-12-12 価格なしカードの価格行そろえ
+   =========================================================================
+   価格データが無い記事（アイリスオーヤマ CEA-A12DLP等、公開記事の
+   うち価格なしは約59本）は、価格行に評価だけが出て行の高さと
+   評価の開始位置が価格ありカードとずれていた。価格欄ぶんの
+   不可視プレースホルダを置き、高さと位置をそろえる。
+   価格そのものは推測で入れない。 */
+.card-stats{min-height:21px;}
+.card-stats.is-no-price::before{
+  content:"\00A5 00,000";
+  font-family:var(--font-en);
+  font-size:14.5px;
+  font-weight:700;
+  visibility:hidden;
+}
+.card-grid.is-home6 .card-stats.is-no-price::before,
+#pickGrid .card-stats.is-no-price::before{font-size:13.5px;}
+@media (max-width:860px){
+  .card-stats.is-no-price::before{font-size:13.5px;}
+}

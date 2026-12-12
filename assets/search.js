@@ -102,7 +102,7 @@ function titleHtml(t) {
   }
   function statsHtml(st) {
     st = st || {};
-    var cls = 'card-stats' + (st.r ? '' : ' is-no-rating');
+    var cls = 'card-stats' + (st.r ? '' : ' is-no-rating') + (st.p ? '' : ' is-no-price');
     var out = '';
     if (st.p) {
       out += '<span class="cs-price">¥' + Number(st.p).toLocaleString('ja-JP') + '</span>';

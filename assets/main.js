@@ -65,7 +65,7 @@ function jpDate(d) {
 function statsHtml(d) {
   var b = '';
   if (!d) d = {};
-  var cls = 'card-stats' + (d.r ? '' : ' is-no-rating');
+  var cls = 'card-stats' + (d.r ? '' : ' is-no-rating') + (d.p ? '' : ' is-no-price');
   if (d.p) {
     b += '<span class="cs-price">¥' + Number(d.p).toLocaleString('en-US') + '</span>';
     if (d.s) b += '<span class="cs-ship">送料込</span>';
