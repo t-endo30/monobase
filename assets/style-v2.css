@@ -6873,3 +6873,106 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
 .card-bottom .cs-price,.card-bottom .cs-rv{min-width:0;}
 .card-bottom .card-stats.is-no-price::before{min-width:0;content:"";}
 .card-bottom .card-stats.is-no-rating::after{min-width:0;content:"";}
+
+/* =========================================================================
+   2026-12-12 RANKING縦型カードの配置整理
+   中央寄せのタイトル・価格・評価・バッジがカードごとに散って見えたため、
+   横型カード（B案）と同じ左寄せの読み順にそろえる。
+   写真 → タイトル3行 → 罫線 → 星評価・口コミ（左）／価格（右）→
+   カテゴリー札（左）／比較・お気に入り（右）の最終行。
+   最終行は札と比較ボタンを同じ高さに置き、ボタン専用の空き行を作らない。
+   札の幅はボタンぶんを除いて省略するので、重なりも起きない。
+   「送料込」「出典確認済み」は出さない形を維持する。
+   FEATUREカルーセルは対象外。
+   ========================================================================= */
+.card-grid.is-rank:not(.is-feat-carousel) > .card{
+  align-items:stretch;padding:14px 14px 12px;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card:has(> .mb-tools){
+  padding-bottom:12px;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card > :not(.card-thumb){
+  align-self:stretch;width:100%;padding-left:0;padding-right:0;
+  text-align:left;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-thumb{
+  margin-bottom:10px;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-title{
+  order:3;margin:0 0 10px;font-size:15px;line-height:1.5;
+  text-align:left !important;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  overflow:hidden;min-height:4.5em;max-height:4.5em;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-title .tt-main,
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-title .tt-sub{
+  display:inline;text-align:left !important;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-title .tt-sub::before{
+  content:"｜ ";
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-stats{
+  order:4;display:flex;flex-wrap:nowrap;align-items:baseline;
+  justify-content:flex-start;gap:6px;
+  margin-top:auto;padding-top:9px;border-top:1px solid var(--line-2);
+  min-height:32px;text-align:left;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-stats.is-no-rating{
+  min-height:32px;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-stats.is-no-price::before{
+  content:"";min-width:0;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .cs-rv{
+  order:1;min-width:0;overflow:hidden;white-space:nowrap;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .cs-n{
+  overflow:hidden;text-overflow:ellipsis;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .cs-price{
+  order:2;flex:none;margin-left:auto;font-size:16px;line-height:1.2;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-badges{
+  order:5;display:flex;flex-wrap:nowrap;align-items:center;
+  justify-content:flex-start;gap:6px;
+  margin-top:8px;padding-left:0;padding-right:0;min-height:28px;
+  text-align:left;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-cat-out{
+  max-width:calc(100% - 92px);padding:0 8px !important;
+  font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card > .mb-tools{
+  width:auto;right:14px;bottom:12px;
+}
+@media (max-width:860px){
+  .card-grid.is-rank:not(.is-feat-carousel) > .card{
+    padding:10px 10px 10px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card:has(> .mb-tools){
+    padding-bottom:10px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-thumb{
+    margin-bottom:8px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-title{
+    margin-bottom:8px;font-size:14px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-stats{
+    padding-top:8px;min-height:30px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-stats.is-no-rating{
+    min-height:30px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .cs-price{font-size:14.5px;}
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .cs-rv{font-size:10.5px;}
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-badges{
+    margin-top:7px;min-height:26px;
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-cat-out{
+    max-width:calc(100% - 86px);
+  }
+  .card-grid.is-rank:not(.is-feat-carousel) > .card > .mb-tools{
+    right:10px;bottom:10px;
+  }
+}
