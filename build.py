@@ -37,6 +37,10 @@ PROMOS   = SITE.get("promos", {}) or {}
 # 広告をいくつ並べるか。関連記事と同じ3列に合わせる。
 PROMO_COUNT = int(PROMOS.get("count") or 3)
 GSC      = SITE.get("analytics", {}).get("gsc_verification", "").strip()
+# Bing Webmaster Tools の所有権確認コード（msvalidate.01）。
+# Bing側で発行されたら content/site.json の analytics.bing_verification に
+# 入れて再ビルドすると全ページの<head>にメタタグが出る。空なら何も出ない。
+BING     = SITE.get("analytics", {}).get("bing_verification", "").strip()
 def _asset_version():
     """assets の CSS/JS の内容から作る短いハッシュ。
        中身が変わったときだけURLが変わるため、ブラウザに古い
@@ -1183,6 +1187,7 @@ def head(title, desc, current, p, canonical, extra="", body_class="", image="",
 </script>
 '''
     gsc = f'<meta name="google-site-verification" content="{e(GSC)}">\n' if GSC else ""
+    bing = f'<meta name="msvalidate.01" content="{e(BING)}">\n' if BING else ""
     # 検索結果のページは検索エンジンに載せない。中身が毎回変わるうえ、
     # 「検索結果の検索結果」はGoogleが載せない方針のため、
     # クロールの予算を記事のほうへ回す。
@@ -1209,7 +1214,7 @@ def head(title, desc, current, p, canonical, extra="", body_class="", image="",
 <link rel="icon" href="{p}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{p}assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="{p}assets/img/apple-touch-icon.png">\n<link rel="apple-touch-icon-precomposed" sizes="180x180" href="{p}assets/img/apple-touch-icon.png">
-{gsc}{norobots}{ads_meta()}<meta property="og:type" content="website">
+{gsc}{bing}{norobots}{ads_meta()}<meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:site_name" content="{e(NAME)}">
