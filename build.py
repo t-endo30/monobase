@@ -4256,8 +4256,10 @@ def render_article(a):
         product_name = a.get("product_name") or a.get("title", "").split("｜")[0]
         # 記事タイトル末尾の「レビュー」「口コミ」等は、商品名ではないので落とす
         product_name = re.sub(
-            r"[\s　]*(徹底|正直)?(レビュー|口コミ(分析)?|評価|選び方|比較)$",
-            "", product_name).strip()
+            r"[\s　・/／]*(の)?(徹底|正直)?"
+            r"(レビュー|口コミ(分析)?|評判|メリット|デメリット|評価|選び方|比較)"
+            r"([・/／と](レビュー|口コミ(分析)?|評判|メリット|デメリット|評価|選び方|比較))*$",
+            "", product_name).strip(" 　・/／")
         # Google は itemReviewed の Product 単体を「offers / review /
         # aggregateRating のどれも無い Product」として弾く。そこで入れ子を
         # 逆にして、Product の中に review を持たせる形で出す。中身（自分たちで
