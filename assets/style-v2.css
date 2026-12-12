@@ -6822,3 +6822,54 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   .card.is-b-tile:hover .card-bottom,
   .row-item.is-b-tile:hover .card-bottom{border-top-color:rgba(255,255,255,.35);}
 }
+
+/* =========================================================================
+   2026-12-12 数字帯の枠線が切れて見える問題
+   スマホの数字セル（.hero-stat）は上辺とセル間の縦線だけで、外枠が無く、
+   列の隙間（8px）の所で上辺が途切れて見えていた。特長ボタンと同じく
+   セルごとに途切れない枠を持たせる。PCの帯（.hs-nums）は枠自体はあるが
+   罫線色が地とほぼ同じで途切れて見えるため、ボタンと同じ濃さにする。
+   ========================================================================= */
+.hs-nums{border-color:var(--line-2);background:var(--line-2);}
+@media (max-width:860px){
+  .hero-points > .hero-stat{
+    border:1px solid var(--line-2);border-radius:var(--radius);
+    background:rgba(255,255,255,.78);
+  }
+  .hero-points > .hero-point + .hero-stat{border-left:1px solid var(--line-2);}
+}
+
+/* =========================================================================
+   2026-12-12 RANKING縦型カードの比較・ハート重なり修正
+   カルーセルカードの padding 指定（.card-grid.is-rank > .card）が
+   ボタン用下余白（.card:has(> .mb-tools)）より詳細度が高く、下余白が
+   12pxに潰れて比較・お気に入りが最終行のバッジに重なっていた。
+   カルーセル側にもボタン1行ぶんの下余白を確保する。あわせて縦型
+   カードでも新着タイルB案にそろえ「送料込」「出典確認済み」は出さない。
+   ========================================================================= */
+.card .cs-ship,.card .card-proof{display:none !important;}
+.card-grid.is-rank:not(.is-feat-carousel) > .card:has(> .mb-tools){
+  padding-bottom:54px;
+}
+@media (max-width:860px){
+  .card-grid.is-rank:not(.is-feat-carousel) > .card:has(> .mb-tools){
+    padding-bottom:46px;
+  }
+}
+
+/* =========================================================================
+   2026-12-12 横型カード下段帯: 日付・星口コミは左、比較以降は右寄せ
+   並びは左から「日付、星評価＋口コミ件数、（余白）、比較、お気に入り、
+   価格」。価格と評価は同じ .card-stats の中にあるため、器を消して
+   （display:contents）中身を下段帯の並びに直接参加させる。価格・評価に
+   確保していた不可視の最小幅（位置そろえ用）があると右側が空いて
+   右寄せに見えないため外す。
+   ========================================================================= */
+.card-bottom .card-stats{display:contents;}
+.card-bottom .card-date{order:1;}
+.card-bottom .cs-rv{order:2;}
+.card-bottom > .mb-tools{order:3;margin-left:auto;}
+.card-bottom .cs-price{order:4;}
+.card-bottom .cs-price,.card-bottom .cs-rv{min-width:0;}
+.card-bottom .card-stats.is-no-price::before{min-width:0;content:"";}
+.card-bottom .card-stats.is-no-rating::after{min-width:0;content:"";}
