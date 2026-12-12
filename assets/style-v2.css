@@ -6976,3 +6976,125 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
     right:10px;bottom:10px;
   }
 }
+
+/* =========================================================================
+   2026-12-12 アニメーションA+B+C（静かな表示・カード出現・カルーセル）
+   動かすのは transform / opacity / clip-path だけ。ライブラリは足さない。
+   出現は一度だけ。JSが失敗しても本文とカードは表示される
+   （カードを隠す .mb-reveal はJSが付けたときだけ効く）。
+   ========================================================================= */
+
+/* ---- A: ヒーローの静かな表示 ----
+   見出しは表示領域を最初から確保したまま、左から右へ一度だけ開く。
+   旧タイピング風（幅を伸ばす方式）は置き換える。ロゴは位置を固定し、
+   上下移動なしで短くフェードするだけにする。 */
+.hero-title .tw{
+  width:auto;border-right:0;
+  animation:mb-hero-open .9s cubic-bezier(.22,.61,.21,1) .15s backwards;
+}
+@keyframes mb-hero-open{
+  from{clip-path:inset(0 100% 0 0);}
+  to{clip-path:inset(0 0 0 0);}
+}
+.hero-figure{animation:mb-fade .6s ease .1s backwards;}
+@keyframes mb-fade{from{opacity:0;}to{opacity:1;}}
+.hero-sub{animation:mb-rise .6s ease .55s backwards;}
+.hero-rule{animation:mb-fade .6s ease .65s backwards;}
+.hero-points > .hero-point{animation:mb-rise .55s ease backwards;}
+.hero-points > .hero-point:nth-child(1){animation-delay:.7s;}
+.hero-points > .hero-point:nth-child(2){animation-delay:.745s;}
+.hero-points > .hero-point:nth-child(3){animation-delay:.79s;}
+.hero-points > .hero-stat{animation:mb-rise .55s ease .85s backwards;}
+@keyframes mb-rise{
+  from{opacity:0;transform:translateY(6px);}
+  to{opacity:1;transform:none;}
+}
+/* 数字カウント中も桁の幅が揺れないようにする */
+.hs-val b,.hst-val b{font-variant-numeric:tabular-nums;}
+
+/* ---- B: カード出現＋ホバー ----
+   画面に入ったカードだけ下12pxから一度だけ表示する（main.js が
+   .mb-reveal を付け、入ったら .is-in を付けて、終わったら外す）。
+   横スクロールの帯の中では上下に動かすと下端が切れるため、
+   .mb-reveal-flat は透明度だけにする。 */
+.mb-reveal{opacity:0;transform:translateY(12px);}
+.mb-reveal.mb-reveal-flat{transform:none;}
+.mb-reveal.is-in{
+  opacity:1;transform:none;
+  transition:opacity .45s ease,transform .45s ease;
+  transition-delay:var(--mb-d,0ms);
+}
+@media (hover:hover) and (min-width:861px){
+  /* 持ち上げは2pxに抑え、写真がわずかに拡大し、タイトル下線が伸びる */
+  .card:hover,.row-item:hover,.cat-cell:hover{transform:translateY(-2px);}
+  .card .card-thumb img,.row-item .card-thumb img{
+    transition:transform .45s ease;
+  }
+  .card:hover .card-thumb img,.row-item:hover .card-thumb img,
+  .card:hover .card-thumb.is-shop img,.row-item:hover .card-thumb.is-shop img{
+    transform:scale(1.025);
+  }
+  .card .card-title,.row-item .card-title{
+    background-image:linear-gradient(currentColor,currentColor);
+    background-repeat:no-repeat;background-position:0 calc(100% - 1px);
+    background-size:0% 1px;
+    transition:background-size .35s ease,color .2s ease;
+  }
+  .card:hover .card-title,.row-item:hover .card-title{
+    background-size:100% 1px;
+  }
+}
+@media (hover:none){
+  /* スマホはタップ時にごくわずかに沈む反応だけ */
+  .card,.row-item{transition:transform .15s ease;}
+  .card:active,.row-item:active{transform:scale(.995);}
+}
+
+/* ---- C: FEATUREカルーセル ----
+   中央1枚＋左右少し見切れは維持。中央のカードは少し大きく濃く、
+   離れるカードは少し小さく薄く。写真は枠内で数pxだけ動かして
+   奥行きを出す。送りの補間は既存JS（560ms）のまま。自動再生なし。 */
+.card-grid.is-feat-carousel.is-ready > .card{
+  transform:scale(.985);
+  transition:opacity .45s ease,transform .45s ease;
+}
+.card-grid.is-feat-carousel.is-ready > .card.is-center{transform:scale(1);}
+.card-grid.is-feat-carousel > .card .card-thumb img{
+  transform:scale(1.04) translateX(6px);
+  transition:transform .55s ease;
+}
+.card-grid.is-feat-carousel > .card.is-center .card-thumb img{
+  transform:scale(1.04) translateX(0);
+}
+
+/* ---- 小さな反応: VIEW ALL / お気に入り / 比較トレイ ---- */
+.sec-more a::after{transition:transform .25s ease;}
+.sec-more a:hover::after,.sec-more a:active::after{transform:translateX(3px);}
+@keyframes mb-pop{
+  0%{transform:scale(1);}
+  40%{transform:scale(1.12);}
+  100%{transform:scale(1);}
+}
+.mb-fav.mb-pop svg{animation:mb-pop .35s ease;}
+.mb-tray{animation:mb-tray-in .35s ease backwards;}
+@keyframes mb-tray-in{
+  from{opacity:0;transform:translate(-50%,16px);}
+  to{opacity:1;transform:translate(-50%,0);}
+}
+
+/* ---- 動きを減らす設定では止め、最初から完成状態を表示する ---- */
+@media (prefers-reduced-motion:reduce){
+  .hero-title .tw,.hero-figure,.hero-sub,.hero-rule,
+  .hero-points > .hero-point,.hero-points > .hero-stat{animation:none;}
+  .mb-reveal{opacity:1;transform:none;transition:none;}
+  .card-grid.is-feat-carousel.is-ready > .card{
+    transform:none;transition:none;
+  }
+  .card-grid.is-feat-carousel > .card .card-thumb img{
+    transform:none;transition:none;
+  }
+  .card:hover,.row-item:hover,.cat-cell:hover{transform:none;}
+  .card:hover .card-thumb img,.row-item:hover .card-thumb img{transform:none;}
+  .sec-more a::after{transition:none;}
+  .mb-fav.mb-pop svg,.mb-tray{animation:none;}
+}
