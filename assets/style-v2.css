@@ -6512,3 +6512,44 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:24px;}
   .card-grid.is-feat-carousel > .card > .mb-tools{bottom:4px;}
 }
+
+/* =========================================================================
+   2026-12-12 一覧ツールバーの縦並び（スマホ）＋FEATUREカードを一覧に統一
+   ツールバーは横並びだと「向いている人」のラベルが2行に折れていたため、
+   スマホではドロップダウンを縦に並べ、チェックと件数は最終行に置く。
+   ホームのFEATUREカルーセルは特集一覧カードの形にそろえる:
+   横長16:9サムネイル＋説明文2〜3行＋日付（左）＋お気に入り（右下）。
+   カルーセル自体（中央1枚＋左右少し見切れ）は維持する。
+   ========================================================================= */
+.lt-field > span{white-space:nowrap;}
+@media (max-width:860px){
+  .list-tools{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 12px;padding:10px 12px;margin-bottom:14px;
+    align-items:center;
+  }
+  .lt-field{grid-column:1 / -1;display:flex;width:100%;min-width:0;}
+  .lt-field > span{flex:0 0 6.5em;}
+  .lt-field select{flex:1 1 auto;min-width:0;}
+  .lt-check{grid-column:1;}
+  .lt-count{grid-column:2;margin-left:0;text-align:right;white-space:nowrap;}
+}
+.card-grid.is-feat-carousel > .card .card-note{
+  margin-top:10px;font-size:13px;line-height:1.7;text-align:left;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  overflow:hidden;min-height:5.1em;max-height:5.1em;
+}
+.card-grid.is-feat-carousel > .card .feature-card-meta{
+  margin:6px 0 0;padding-right:48px;align-items:center;
+}
+.card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:14px;}
+.card-grid.is-feat-carousel > .card > .mb-tools{right:14px;bottom:10px;}
+@media (max-width:860px){
+  .card-grid.is-feat-carousel > .card .card-note{
+    margin-top:8px;font-size:12.5px;line-height:1.65;
+    min-height:4.95em;max-height:4.95em;
+  }
+  .card-grid.is-feat-carousel > .card .feature-card-meta{margin-top:5px;}
+  .card-grid.is-feat-carousel > .card:has(> .mb-tools){padding-bottom:12px;}
+  .card-grid.is-feat-carousel > .card > .mb-tools{right:12px;bottom:8px;}
+}

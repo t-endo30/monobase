@@ -2092,13 +2092,19 @@ def v2_card(a, p, no=None, flags=""):
     # FEATURE/RANKINGのカルーセルは、端末幅に依存しないようHTML自体を
     # タイトル→価格・評価→（FEATUREの一言）→バッジの順にする。
     if no or flags == "feature":
-        feature_note = note if flags == "feature" else ""
+        # ホームのFEATUREは特集一覧カードにそろえる（2026-12-12、ユーザー指示）。
+        # 短い一言ではなく特集一覧と同じ説明文を出し、その下に日付を置く。
+        # お気に入りは main.js がカード右下に付ける。
+        feature_note = (f'<span class="card-note">{e(v2_feature_appeal(a))}</span>'
+                        if flags == "feature" else "")
+        feature_meta = (f'<span class="card-meta feature-card-meta">'
+                        f'<span class="card-date">{e(jp_date(a.get("date","")))}</span>'
+                        f'</span>' if flags == "feature" else "")
         feature_stats = "" if flags == "feature" else stats
         feature_badges = "" if flags == "feature" else badges
-        # FEATUREだけは一言をバッジの前に置く。CSSの順序指定に頼らず、
-        # 1行・2行のタイトルが混在しても全カードを同じ並びにする。
         return (href + thumb + '<span class="card-flags" aria-hidden="true"></span>'
-                + title_html + feature_stats + feature_note + feature_badges + '</a>')
+                + title_html + feature_stats + feature_note + feature_meta
+                + feature_badges + '</a>')
     meta = (f'<span class="card-meta">'
             f'<span class="card-date">{e(jp_date(a.get("date","")))}</span>'
             # PCでは日付の右側にカテゴリー・確認バッジを置く。
