@@ -5909,3 +5909,103 @@ body.has-mb-tray{padding-bottom:76px;}
 @media (max-width:860px){
   .header-fav{left:var(--gut);right:auto;}
 }
+
+/* =========================================================================
+   2026-12-12 現行デザインの手直し（崩れ・不揃いの修正のみ）
+   デザイン刷新はせず、実画面（PC 1280px／スマホ幅500px）で確認した
+   重なり・はみ出し・位置のばらつきだけを直す。
+   ========================================================================= */
+
+/* 1) 記事の評価行: 説明文が枠の右へはみ出して切れていた。
+   数字と「/ 5.0」は割らず、説明文だけが残り幅で折り返す。 */
+.rating-row{align-items:flex-start;}
+.rating-row .rate-own{margin-top:3px;}
+.rating-row .stars{margin-top:2px;}
+.rating-label{
+  flex:1 1 240px;min-width:0;
+  text-align:left;text-justify:auto;
+  line-height:1.75;overflow-wrap:anywhere;
+}
+
+/* 2) 目次: 項目に100pxの左余白が付き、枠の中で右へ寄って
+   左側が大きく空いていた。まとまりを枠幅に合わせて中央に置く。 */
+.article-page .toc ol{width:min(560px,100%);}
+.article-page .toc li{margin-left:0;}
+
+/* 3) カードの価格・評価行: 1行に収まらないと「口コミ◯件」が
+   途中で切れていた（カテゴリ5列・RECENTの細いカード）。
+   入らない分は次の行へ送り、件数自体は割らない。 */
+.card-stats{flex-wrap:wrap;overflow:visible;white-space:normal;row-gap:2px;}
+.cs-price,.cs-ship,.cs-rv{white-space:nowrap;}
+
+/* 4) 縦型カードの題名・一言の高さをそろえ、1行題名のカードだけ
+   価格や日付の位置が上がらないようにする（PCのみ）。
+   FEATURE/RANKINGのカルーセルは既存の指定を優先する。 */
+@media (min-width:861px){
+  .card-grid:not(.is-rank) > .card .card-title{min-height:3.4em;}
+  .card-grid:not(.is-rank) > .card .card-note{min-height:3.6em;}
+  .card-grid.is-rank > .card .card-title{min-height:2.7em;}
+}
+
+/* 5) FEATURE/RANKINGカードのお気に入りボタンが左下に出ていた。
+   カルーセル共通の「子要素をカード幅いっぱいに広げる」指定が
+   ボタンにも掛かっていたため、ボタンだけ本来の幅に戻す。 */
+.card-grid.is-rank > .card > .mb-tools{
+  width:auto;align-self:auto;text-align:left;
+}
+
+/* 6) カテゴリカード: 名前が上の段の写真に近く、下の写真との
+   対応が分かりにくかった。名前と写真の間を詰め、段の境目を空ける。 */
+.cat-body{padding:14px 14px 8px;}
+.cat-thumb{margin:0 14px 14px;}
+.cat-cell .c{top:14px;}
+
+/* 7) 結論ボックス: 見出しの両端揃えで字間が伸びるのをやめ、
+   GOOD/BADの2箱の高さをそろえる。「3行でわかる結論」は
+   本文と見分けが付くよう少しだけ強める。 */
+.summary-head{text-align:left;text-justify:auto;line-height:1.7;}
+.summary-gb{align-items:stretch;}
+.sgb-box{height:100%;box-sizing:border-box;}
+.summary-3lines{
+  font-size:13px;color:var(--ink);letter-spacing:.06em;
+  margin:2px 0 6px;
+}
+
+/* 8) パンくず: 長い題名が右端で切れたままになっていた。
+   1行のまま末尾を…で示し、ぼかしは使わない。 */
+.crumb-bar .crumbs{
+  overflow:hidden;text-overflow:ellipsis;
+  -webkit-mask-image:none;mask-image:none;
+}
+
+/* 9) スマホのヒーロー: 特長3つと数字3つを横1列6マスに詰めると
+   数字の説明が潰れていた。特長と数字を2段に分け、各段3マスにする。 */
+@media (max-width:860px){
+  .hero-points{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .hero-stat{border-top:1px solid var(--line);padding:9px 2px;}
+  .hero-point + .hero-stat{border-left:0;}
+  .hst-label{white-space:normal;font-size:9.5px;line-height:1.35;}
+  /* 記事タイトルは中央寄せの大文字で語の途中で割れていた。
+     左寄せ・少し小さくして、主題と補足の段差を保つ。 */
+  .article-page .article-title{
+    text-align:left;font-size:clamp(20px,5.2vw,28px);line-height:1.5;
+  }
+  .article-title .t-sub{font-size:.64em;}
+  /* 一覧の並び替えツールバー: 項目が詰まって折り返しが不揃いだった */
+  .list-tools{align-items:flex-start;}
+  .lt-field{flex:1 1 42%;justify-content:space-between;}
+  .lt-field select{flex:1 1 auto;min-width:0;}
+  .lt-count{flex:1 1 100%;text-align:right;}
+}
+
+/* 10) RECENT（最近見た記事）の細いカード: 一言が際限なく伸びて
+    カードの高さがばらついていた。3行で止める。 */
+.home-side .card-note,.side-recent .card-note{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  overflow:hidden;
+}
+
+/* 11) 商品カードの価格行: 価格だけの行で右側が大きく空くため、
+    行の上下余白を詰めて帯らしく見えないようにする。 */
+.prod-stats li{padding:7px 10px;}
+.prod-card .prod-name{overflow-wrap:anywhere;}
