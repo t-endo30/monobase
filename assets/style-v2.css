@@ -6575,3 +6575,43 @@ a.sale-banner:hover .sale-banner-cta{border-color:var(--sale-accent);}
   .is-home .sec-head{margin-bottom:10px;}
   .is-home .home-body-main > .v2-section:first-child .sec-head{margin-bottom:6px;}
 }
+
+/* =========================================================================
+   2026-12-12 RANKINGカードの崩れ修正＋FEATURE説明文の指定強化
+   RANKING: 送り矢印がタイトル左端に重なっていたため写真の高さに移す。
+   カテゴリー＋出典バッジが2行に折れて比較ボタンと重なっていたため
+   1行に収める（カテゴリー側を…で省略）。タイトル・価格評価の高さを
+   そろえ、カード間でバッジと比較ボタンの位置がずれないようにする。
+   FEATURE: 説明文・日付の並び順と左寄せを特集一覧カードにそろえる。
+   ========================================================================= */
+.card-rail:has(> .card-grid.is-rank:not(.is-feat-carousel)) .rail-btn{top:118px;}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-title{min-height:4.05em;}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-stats{
+  min-height:42px;align-content:flex-start;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-badges{
+  flex-wrap:nowrap;min-height:24px;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-cat-out{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.card-grid.is-rank:not(.is-feat-carousel) > .card .card-proof{
+  flex:none;white-space:nowrap;
+}
+.card-grid.is-feature.is-rank.is-feat-carousel > .card .card-note{
+  order:4;margin-top:10px;font-size:13px;line-height:1.7;text-align:left;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  overflow:hidden;min-height:5.1em;max-height:5.1em;
+}
+.card-grid.is-feature.is-rank.is-feat-carousel > .card .feature-card-meta{
+  order:5;margin:6px 0 0;padding-right:48px;align-items:center;text-align:left;
+}
+@media (max-width:860px){
+  .card-rail:has(> .card-grid.is-rank:not(.is-feat-carousel)) .rail-btn{top:92px;}
+  .card-grid.is-rank:not(.is-feat-carousel) > .card .card-title{min-height:6em;}
+  .card-grid.is-feature.is-rank.is-feat-carousel > .card .card-note{
+    margin-top:8px;font-size:12.5px;line-height:1.65;
+    min-height:4.95em;max-height:4.95em;
+  }
+  .card-grid.is-feature.is-rank.is-feat-carousel > .card .feature-card-meta{margin-top:5px;}
+}
