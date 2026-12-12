@@ -2347,7 +2347,7 @@ def v2_hero(p):
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 class="hero-title"><span class="sr-only">{e(NAME)}｜</span><span class="tw">良い点も、不満点も。</span></h1>
-          <p class="hero-sub">買う前に「リアル」が見える<br>商品紹介サイト</p>
+          <p class="hero-sub">買う前に「リアル」が見える商品紹介サイト</p>
           <div class="hero-rule"></div>
         </div>
         <figure class="hero-figure">
