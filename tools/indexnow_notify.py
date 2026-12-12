@@ -100,12 +100,33 @@ def main():
     ap.add_argument("--slugs-file", help="1行1slugのファイル")
     ap.add_argument("--dry-run", action="store_true",
                     help="待機も送信もせず、送る内容だけ表示する")
+    ap.add_argument("--daemonize", action="store_true",
+                    help="fork+setsidで切り離してから実行する"
+                         "（launchdのジョブ終了で殺されないため）")
     ap.add_argument("--initial-wait", type=int,
                     default=int(os.environ.get("INDEXNOW_INITIAL_WAIT", "20")),
                     help="デプロイ待ちの初回待機秒数（既定20）")
     ap.add_argument("--deadline", type=int, default=300,
                     help="本番200確認の上限秒数（既定300）")
     args = ap.parse_args()
+
+    if args.daemonize and not args.dry_run:
+        # launchd はジョブ終了時にプロセスグループごと止めるため、
+        # 新しいセッションへ移ってから本処理に入る。親はすぐ戻るので
+        # 呼び出し側（ランナー）は同期実行でも待たされない。
+        if os.fork() > 0:
+            return 0
+        os.setsid()
+        if os.fork() > 0:
+            os._exit(0)
+        sys.stdin.close()
+        log_path = os.path.join(ROOT, "logs", "indexnow.log")
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        os.dup2(fd, 1)
+        os.dup2(fd, 2)
+        if fd > 2:
+            os.close(fd)
 
     site = json.load(open(os.path.join(ROOT, "content", "site.json"),
                           encoding="utf-8"))
